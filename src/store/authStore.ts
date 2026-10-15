@@ -1,24 +1,17 @@
+import type { AuthUser } from "@/types/api";
 import { create } from "zustand";
 
-export interface AuthUser {
-  id: number | string;
-  name: string;
-  email: string;
-  role: string;
-  avatar?: string;
-  username?: string;
-  firstName?: string;
-  lastName?: string;
-  fullName?: string;
-  permissions?: string[];
-}
+export type { AuthUser };
 
 interface AuthStore {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  error: string | null;
   setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
+  setError: (error: string | null) => void;
+  clearError: () => void;
   logout: () => void;
 }
 
@@ -26,7 +19,17 @@ export const useAuthStore = create<AuthStore>()((set) => ({
   user: null,
   isAuthenticated: false,
   isLoading: true,
-  setUser: (user) => set({ user, isAuthenticated: !!user }),
+  error: null,
+
+  setUser: (user) =>
+    set({ user, isAuthenticated: !!user, error: null, isLoading: false }),
+
   setLoading: (isLoading) => set({ isLoading }),
-  logout: () => set({ user: null, isAuthenticated: false, isLoading: false }),
+
+  setError: (error) => set({ error, isLoading: false }),
+
+  clearError: () => set({ error: null }),
+
+  logout: () =>
+    set({ user: null, isAuthenticated: false, error: null, isLoading: false }),
 }));

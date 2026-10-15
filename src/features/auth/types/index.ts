@@ -1,11 +1,6 @@
-import type { AuthUser } from "@/store/authStore";
+import type { AuthUser, LoginCredentials, LoginPayload } from "@/types/api";
 
 export type { AuthUser };
-
-export interface LoginCredentials {
-  username: string;
-  password: string;
-}
 
 export interface RegisterData {
   email: string;
@@ -15,18 +10,7 @@ export interface RegisterData {
 
 export interface AuthTokens {
   accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
-
-export interface LoginResponse {
-  user: AuthUser;
-  tokens: AuthTokens;
-}
-
-export interface RefreshResponse {
-  accessToken: string;
-  refreshToken: string;
+  refreshToken?: string;
   expiresIn: number;
 }
 
@@ -51,3 +35,5 @@ export type AuthAction =
   | { type: "AUTH_LOGOUT" }
   | { type: "AUTH_UPDATE_USER"; payload: Partial<AuthUser> }
   | { type: "AUTH_CLEAR_ERROR" };
+
+export type { LoginCredentials, LoginPayload };

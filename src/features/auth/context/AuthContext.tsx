@@ -1,7 +1,8 @@
 import { env } from "@/config/env";
+import { endpoints } from "@/config/endpoints";
 import { AuthContext } from "@/features/auth/context/AuthContextDef";
-import type { AuthUser, LoginCredentials } from "@/features/auth/types";
-import { api } from "@/lib/api";
+import type { AuthUser, LoginCredentials, LoginPayload } from "@/features/auth/types";
+import { api, getErrorMessage } from "@/lib/api";
 import { clearAccessToken, setAccessToken } from "@/lib/token";
 import { useAuthStore } from "@/store/authStore";
 import { useCallback, useEffect, type ReactNode } from "react";
@@ -11,16 +12,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isAuthenticated,
     isLoading,
+    error,
     setUser,
     setLoading,
+    setError,
+    clearError,
     logout: storeLogout,
   } = useAuthStore();
 
   const refreshUser = useCallback(async () => {
-    const me = await api.get<AuthUser>("/auth/me");
+    const me = await api.get<AuthUser>(endpoints.auth.me);
     setUser(me);
   }, [setUser]);
 
+  // Ilgari sessiya (httpOnly refresh cookie) orqali tiklash
   useEffect(() => {
     if (env.BYPASS_AUTH) {
       setUser({
@@ -29,16 +34,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: "malika@yayra.uz",
         role: "Asoschi",
       });
-      setLoading(false);
       return;
     }
 
     let cancelled = false;
+    setLoading(true);
 
-    (async () => {
+    void (async () => {
       try {
         await api.refreshSession();
-        const me = await api.get<AuthUser>("/auth/me");
+        const me = await api.get<AuthUser>(endpoints.auth.me);
         if (!cancelled) setUser(me);
       } catch {
         if (!cancelled) storeLogout();
@@ -52,35 +57,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [setUser, setLoading, storeLogout]);
 
+  // Token yangilashda muvaffaqiyatsiz bo'lsa majburan chiqish
   useEffect(() => {
     const onForcedLogout = () => storeLogout();
     window.addEventListener("auth:logout", onForcedLogout);
     return () => window.removeEventListener("auth:logout", onForcedLogout);
   }, [storeLogout]);
 
-  const login = async (credentials: LoginCredentials) => {
-    const { user, accessToken, expiresIn } = await api.post<{
-      user: AuthUser;
-      accessToken: string;
-      expiresIn: number;
-    }>("/auth/login", credentials);
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      clearError();
+      setLoading(true);
+      try {
+        const data = await api.post<LoginPayload>(
+          endpoints.auth.login,
+          credentials,
+        );
+        setAccessToken(data.accessToken, data.expiresIn);
+        setUser(data.user);
+      } catch (err) {
+        const message = getErrorMessage(err);
+        setError(message);
+        throw new Error(message, { cause: err });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [clearError, setError, setLoading, setUser],
+  );
 
-    setAccessToken(accessToken, expiresIn);
-    setUser(user);
-  };
-
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
-      await api.post("/auth/logout");
+      await api.post(endpoints.auth.logout);
     } catch {
-      // Logout xatosiga e'tibor bermaymiz
+      // Serverda chiqish muvaffaqiyatsiz bo'lsa ham lokal holat tozalanadi
     } finally {
       clearAccessToken();
       storeLogout();
     }
-  };
-
-  const clearError = () => {};
+  }, [storeLogout]);
 
   return (
     <AuthContext.Provider
@@ -88,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isAuthenticated,
         isLoading,
-        error: null,
+        error,
         login,
         logout,
         refreshUser,

@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Env fayllar (faqat .env.example commit qilinadi)
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

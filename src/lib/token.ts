@@ -18,3 +18,7 @@ export function clearAccessToken(): void {
 export function isTokenExpired(bufferMs = 30_000): boolean {
   return !expiresAt || Date.now() + bufferMs >= expiresAt;
 }
+
+export function getTokenExpiresAt(): number | null {
+  return expiresAt;
+}
