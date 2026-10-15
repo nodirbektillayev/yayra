@@ -13,8 +13,8 @@ const LoginPage = () => {
   const location = useLocation();
 
   const from =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ??
-    "/dashboard";
+    (location.state as { from?: { pathname?: string } } | null)?.from
+      ?.pathname ?? "/dashboard";
 
   useEffect(() => clearError, [clearError]);
 
@@ -108,16 +108,13 @@ const LoginPage = () => {
         </p>
       </div>
 
-      {/* Footer */}
-      <p className="mt-8 text-[12px] text-faint">
-        YAYRA · Boshqaruv paneli
-      </p>
+      <p className="mt-8 text-[12px] text-faint">YAYRA · Boshqaruv paneli</p>
 
       {env.BYPASS_AUTH && (
         <Alert
           type="warning"
           className="mt-4 max-w-84"
-          title="Autentifikatsiya o‘chirilgan (VITE_BYPASS_AUTH)"
+          title="Autentifikatsiya o'chirilgan (VITE_BYPASS_AUTH)"
         />
       )}
     </div>

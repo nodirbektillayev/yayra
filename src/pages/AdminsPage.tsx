@@ -1,10 +1,10 @@
+import AdminModal from "@/components/form/AdminModal";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusTag from "@/components/ui/StatusTag";
 import TableCard from "@/components/ui/TableCard";
 import { endpoints } from "@/config/endpoints";
 import { useApi } from "@/hooks/useApi";
-import { useNotify } from "@/hooks/useNotify";
 import {
   BadgeCheck,
   PenLine,
@@ -32,11 +32,11 @@ const ROLES = [
 ];
 
 const AdminsPage = () => {
-  const notify = useNotify();
   const { data, isLoading, error, refetch } = useApi<Admin[]>(
     endpoints.admins.list,
   );
   const [search, setSearch] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
 
   const rows = useMemo(() => (data ?? []).map(toUserRow), [data]);
 
@@ -106,7 +106,7 @@ const AdminsPage = () => {
         actions={
           <button
             type="button"
-            onClick={() => notify.info("Admin qo‘shish formasi keyingi bosqichda")}
+            onClick={() => setIsAdding(true)}
             className="flex cursor-pointer items-center gap-1.5 rounded-field bg-brand px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-brand-hover"
           >
             <UserPlus className="size-4" />
@@ -147,8 +147,7 @@ const AdminsPage = () => {
             action={{
               label: "Admin qo‘shish",
               icon: <UserPlus className="size-4" />,
-              onClick: () =>
-                notify.info("Admin qo‘shish formasi keyingi bosqichda"),
+              onClick: () => setIsAdding(true),
             }}
           />
         </div>
@@ -183,6 +182,11 @@ const AdminsPage = () => {
           ))}
         </div>
       </section>
+      <AdminModal
+        open={isAdding}
+        onClose={() => setIsAdding(false)}
+        onSaved={() => void refetch()}
+      />
     </div>
   );
 };

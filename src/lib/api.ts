@@ -16,7 +16,6 @@ declare module "axios" {
   }
 }
 
-/** Backend xatolarini inson o'qiydigan matnga aylantiradi. */
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const err = error as AxiosError<unknown>;
@@ -24,6 +23,12 @@ export function getErrorMessage(error: unknown): string {
     if (!err.response) {
       if (err.code === "ECONNABORTED") return "So'rov vaqti o'tib ketdi";
       return "Serverga ulanib bo'lmadi. Internetni tekshiring.";
+    }
+
+    const status = err.response.status;
+
+    if (status === 502 || status === 503 || status === 504) {
+      return "Backend server javob bermayapti. VITE_API_URL manzilini tekshiring.";
     }
 
     const data: unknown = err.response.data;
@@ -40,11 +45,11 @@ export function getErrorMessage(error: unknown): string {
         ? Object.values(body.errors).flat().find(Boolean)
         : undefined;
       return (
-        firstFieldError ?? body.message ?? body.error ?? `Xatolik (${err.response.status})`
+        firstFieldError ?? body.message ?? body.error ?? `Xatolik (${status})`
       );
     }
 
-    return `Xatolik (${err.response.status})`;
+    return `Xatolik (${status})`;
   }
 
   if (error instanceof Error) return error.message;
@@ -60,7 +65,7 @@ class ApiClient {
     const base: AxiosRequestConfig = {
       baseURL: env.API_BASE_URL || undefined,
       timeout: env.API_TIMEOUT,
-      // Refresh token httpOnly cookie'da saqlanadi
+
       withCredentials: true,
     };
 
@@ -121,10 +126,6 @@ class ApiClient {
     );
   }
 
-  /**
-   * Refresh token cookie orqali yuboriladi, javobda yangi accessToken keladi.
-   * Parallel so'rovlar bitta refresh chaqiruvini kutadi.
-   */
   refreshSession(): Promise<string> {
     this.refreshPromise ??= this.refreshClient
       .post<RefreshPayload>(endpoints.auth.refresh)
@@ -148,7 +149,11 @@ class ApiClient {
     return this.client.get<T>(url, config).then((r) => r.data);
   }
 
-  post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  post<T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<T> {
     return this.client.post<T>(url, data, config).then((r) => r.data);
   }
 
@@ -156,7 +161,11 @@ class ApiClient {
     return this.client.put<T>(url, data, config).then((r) => r.data);
   }
 
-  patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  patch<T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<T> {
     return this.client.patch<T>(url, data, config).then((r) => r.data);
   }
 

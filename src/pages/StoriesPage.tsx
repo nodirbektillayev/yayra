@@ -9,7 +9,6 @@ import Thumb from "@/components/ui/Thumb";
 import { endpoints } from "@/config/endpoints";
 import { useApi } from "@/hooks/useApi";
 import { useDeleteConfirm } from "@/hooks/useDeleteConfirm";
-import { useNotify } from "@/hooks/useNotify";
 import { api } from "@/lib/api";
 import { BookOpen, Plus, Search, SquarePen, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -22,7 +21,6 @@ const PAGE_SIZE = 6;
 
 const StoriesPage = () => {
   const navigate = useNavigate();
-  const notify = useNotify();
 
   const { data, isLoading, error, refetch, setData } = useApi<Story[]>(
     endpoints.stories.list,
@@ -134,7 +132,7 @@ const StoriesPage = () => {
             type="button"
             title="Tahrirlash"
             aria-label="Tahrirlash"
-            onClick={() => navigate(`/dashboard/stories/${row.id}`)}
+            onClick={() => navigate(`/dashboard/stories/${row.id}/edit`)}
             className="cursor-pointer text-brand transition hover:opacity-70"
           >
             <SquarePen className="size-4" />
@@ -162,7 +160,7 @@ const StoriesPage = () => {
         actions={
           <button
             type="button"
-            onClick={() => notify.info("Yangi hikoya formasi keyingi bosqichda")}
+            onClick={() => navigate("/dashboard/stories/new")}
             className="flex cursor-pointer items-center gap-1.5 rounded-field bg-brand px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-brand-hover"
           >
             <Plus className="size-4" />
@@ -221,7 +219,7 @@ const StoriesPage = () => {
             action={{
               label: "Yangi Hikoya",
               icon: <Plus className="size-4" />,
-              onClick: () => notify.info("Yangi hikoya formasi keyingi bosqichda"),
+              onClick: () => navigate("/dashboard/stories/new"),
             }}
           />
         </div>

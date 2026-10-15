@@ -1,9 +1,9 @@
+import CategoryModal, { type CategoryDraft } from "@/components/form/CategoryModal";
 import DataCard from "@/components/ui/DataCard";
 import PageHeader from "@/components/ui/PageHeader";
 import TabsFilter, { type FilterTab } from "@/components/ui/TabsFilter";
 import { endpoints } from "@/config/endpoints";
 import { useDeleteConfirm } from "@/hooks/useDeleteConfirm";
-import { useNotify } from "@/hooks/useNotify";
 import { api } from "@/lib/api";
 import { Info, Plus, SquarePen, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -27,9 +27,9 @@ interface GroupRow {
 }
 
 const CategoriesPage = () => {
-  const notify = useNotify();
   const [tab, setTab] = useState("age");
   const [lang, setLang] = useState<Lang>("uz");
+  const [draft, setDraft] = useState<CategoryDraft | null>(null);
 
   const { items, isLoading, error, fetchAll } = useCrud<Category>({
     endpoints: { list: endpoints.categories.list },
@@ -71,7 +71,7 @@ const CategoriesPage = () => {
         actions={
           <button
             type="button"
-            onClick={() => notify.info("Yangi guruh formasi keyingi bosqichda")}
+            onClick={() => setDraft({ name: "", lang })}
             className="flex cursor-pointer items-center gap-1.5 rounded-field bg-brand px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-brand-hover"
           >
             <Plus className="size-4" />
@@ -100,7 +100,15 @@ const CategoriesPage = () => {
           title={TABS.find((t) => t.key === tab)?.label}
           count={`${groups.length} ta band`}
           bodyClassName="p-0"
-          footer="Qo‘shish: natija, tartibni o‘zgartiring."
+          footer={
+            <button
+              type="button"
+              onClick={() => setDraft({ name: "", lang })}
+              className="cursor-pointer text-brand transition hover:underline"
+            >
+              + Yangi guruh qo‘shish
+            </button>
+          }
         >
           {isLoading ? (
             <p className="px-5 py-8 text-center text-[13px] text-muted">
@@ -146,7 +154,7 @@ const CategoriesPage = () => {
                           type="button"
                           aria-label="Tahrirlash"
                           onClick={() =>
-                            notify.info("Tahrirlash formasi keyingi bosqichda")
+                            setDraft({ id: row.id, name: row.names.uz ?? row.label, lang })
                           }
                           className="cursor-pointer text-brand transition hover:opacity-70"
                         >
@@ -187,6 +195,17 @@ const CategoriesPage = () => {
       </div>
 
       {del.dialog}
+
+      <CategoryModal
+        open={draft !== null}
+        draft={draft}
+        onClose={() => setDraft(null)}
+        onSaved={() => void fetchAll()}
+        endpoints={{
+          create: endpoints.categories.create,
+          update: endpoints.categories.update,
+        }}
+      />
     </div>
   );
 }

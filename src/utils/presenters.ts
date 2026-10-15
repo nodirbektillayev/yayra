@@ -42,15 +42,11 @@ export interface ActivityRow {
 }
 
 function ageRange(min: number, max: number): string {
-  return min === max ? `${min} yosh` : `${min}–${max} yosh`;
+  return min === max ? `${min} yosh` : `${min}-${max} yosh`;
 }
 
 const UNKNOWN_DATE = null;
 
-/**
- * Sana maydonlari hozircha backend'da yo'q — kelganda shu yerda
- * `updatedAt`/`createdAt` o'qiladi (turi allaqachon tayyor).
- */
 function pickDate(item: object): string | null {
   const source = item as { updatedAt?: string; createdAt?: string };
   return source.updatedAt ?? source.createdAt ?? UNKNOWN_DATE;
@@ -85,9 +81,7 @@ export function toActivityRow(activity: Activity): ActivityRow {
     image: activity.pictureUrl ?? null,
     type: "activity",
     ageRange: ageRange(activity.minAge, activity.maxAge),
-    duration: activity.neededTime
-      ? `${activity.neededTime} daqiqa`
-      : "—",
+    duration: activity.neededTime ? `${activity.neededTime} daqiqa` : "—",
     category: localizedName(activity.categoryName) || "—",
     status: activity.deleted ? "draft" : "published",
     date: pickDate(activity),

@@ -15,7 +15,7 @@ interface ConfirmDeleteDialogProps {
   item: ConfirmDeleteItem | null;
   onCancel: () => void;
   onConfirm: (reason: string) => void | Promise<unknown>;
-  /** Nima o'chirilayotgani ("bu xotira joyidan o'chiriladi") */
+ 
   subject?: string;
   loading?: boolean;
 }

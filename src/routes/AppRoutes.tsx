@@ -7,6 +7,7 @@ const DashboardLayout = lazy(
   () => import("@/components/layout/DashboardLayout"),
 );
 const ActivitiesPage = lazy(() => import("@/pages/ActivitiesPage"));
+const ActivityFormPage = lazy(() => import("@/pages/ActivityFormPage"));
 const AdminsPage = lazy(() => import("@/pages/AdminsPage"));
 const CategoriesPage = lazy(() => import("@/pages/CategoriesPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
@@ -16,6 +17,7 @@ const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const StoriesPage = lazy(() => import("@/pages/StoriesPage"));
 const StoryDetailPage = lazy(() => import("@/pages/StoryDetailPage"));
+const StoryFormPage = lazy(() => import("@/pages/StoryFormPage"));
 const UsersPage = lazy(() => import("@/pages/UsersPage"));
 
 function PageLoader() {
@@ -36,9 +38,16 @@ const AppRoutes = () => (
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardPage />} />
+
           <Route path="activities" element={<ActivitiesPage />} />
+          <Route path="activities/new" element={<ActivityFormPage />} />
+          <Route path="activities/:id/edit" element={<ActivityFormPage />} />
+
           <Route path="stories" element={<StoriesPage />} />
+          <Route path="stories/new" element={<StoryFormPage />} />
+          <Route path="stories/:id/edit" element={<StoryFormPage />} />
           <Route path="stories/:id" element={<StoryDetailPage />} />
+
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="media-library" element={<MediaLibraryPage />} />
           <Route path="users" element={<UsersPage />} />
