@@ -13,9 +13,7 @@ import { toUserRow, type UserRow } from "@/utils/presenters";
 const PAGE_SIZE = 7;
 
 const UsersPage = () => {
-  const { data, isLoading, error, refetch } = useApi<User[]>(
-    "/users",
-  );
+  const { data, isLoading, error, refetch } = useApi<User[]>("/users/");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 

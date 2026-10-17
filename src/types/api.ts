@@ -1,10 +1,7 @@
-/** Backend qo'llab-quvvatlaydigan tillar */
+ 
 export type Lang = "uz" | "ru" | "en";
 
-/**
- * Ko'p tilli maydonlar backend'da JSON satr sifatida keladi:
- * "{\"en\": \"Adventure\", \"ru\": \"Приключения\", \"uz\": \"Sarguzasht\"}"
- */
+ 
 export type LocalizedJson = string;
 export type LocalizedMap = Partial<Record<Lang, string>> & Record<string, string>;
 
@@ -21,7 +18,7 @@ export interface ApiErrorBody {
   errors?: Record<string, string[]>;
 }
 
-/** Auth */
+ 
 export interface AuthUser {
   id: number | string;
   name: string;
@@ -52,7 +49,7 @@ export interface RefreshPayload {
   expiresIn: number;
 }
 
-/** Stories (hikoyalar) */
+ 
 export interface Author {
   id: number;
   firstName: string;
@@ -83,8 +80,7 @@ export interface Story {
   genres: Genre[];
   translations: Translation[];
 }
-
-/** Activities */
+ 
 export type ActivityType = "INDOOR" | "OUTDOOR";
 export type DifficultyLevel = "Easy" | "Medium" | "Hard" | "Oson" | "O'rta" | "Qiyin";
 
@@ -107,16 +103,21 @@ export interface Activity {
   deleted: boolean;
   liked: boolean;
 }
-
-/** Categories */
+ 
 export interface Category {
   id: number;
   lang: Lang;
   name: string;
 }
 
-/** Users / Admins */
-export interface User {
+ 
+export interface GenreItem {
+  id: number;
+  name: string;
+  lang: Lang;
+}
+
+ export interface User {
   id: number;
   firstName: string;
   middleName?: string | null;
@@ -133,7 +134,7 @@ export interface Admin extends User {
   permissions?: string[];
 }
 
-/** Media library */
+ 
 export interface MediaItem {
   id: number;
   name: string;
@@ -143,7 +144,7 @@ export interface MediaItem {
   createdAt?: string;
 }
 
-/** Yaratish / tahrirlash payloadlari */
+ 
 export type StoryInput = Omit<Story, "author" | "genres" | "translations"> &
   Partial<Pick<Story, "author" | "genres" | "translations">>;
 
@@ -151,3 +152,6 @@ export type ActivityInput = Omit<Activity, "id" | "deleted" | "liked" | "avgRati
   Partial<Pick<Activity, "deleted" | "liked" | "avgRating">>;
 
 export type CategoryInput = Omit<Category, "id"> & Partial<Pick<Category, "id">>;
+export type GenreInput = GenreItem;
+  
+export type AuthorInput = Partial<Omit<Author, "id">>;

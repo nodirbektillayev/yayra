@@ -15,15 +15,11 @@ interface ConfirmDeleteDialogProps {
   item: ConfirmDeleteItem | null;
   onCancel: () => void;
   onConfirm: (reason: string) => void | Promise<unknown>;
- 
+
   subject?: string;
   loading?: boolean;
 }
 
-/**
- * Dizayndagi o'chirish ogohlantirish oynasi:
- * sarlavha + izoh + element previewi + "Ha, o'chirish".
- */
 export function ConfirmDeleteDialog({
   open,
   item,

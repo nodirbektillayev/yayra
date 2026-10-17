@@ -15,7 +15,7 @@ const ProfilePage = () => {
     setIsRefreshing(true);
     try {
       await refreshUser();
-      notify.success("Maʼlumot yangilandi");
+      notify.success("Ma'lumot yangilandi");
     } catch {
       notify.error("Yangilab boʻlmadi");
     } finally {
@@ -26,7 +26,7 @@ const ProfilePage = () => {
   if (!user) {
     return (
       <div className="panel px-6 py-16 text-center text-[13px] text-muted">
-        Profil maʼlumoti yuklanmadi
+        Profil ma'lumoti yuklanmadi
       </div>
     );
   }
@@ -68,14 +68,15 @@ const ProfilePage = () => {
             disabled={isRefreshing}
             className="flex cursor-pointer items-center gap-1.5 rounded-field border border-line bg-panel px-3.5 py-2 text-[13px] text-body transition hover:bg-line-soft disabled:opacity-60"
           >
-            <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`size-4 ${isRefreshing ? "animate-spin" : ""}`}
+            />
             Yangilash
           </button>
         }
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
-        {/* Vizitka */}
         <section className="panel flex flex-col items-center p-6 text-center">
           <span className="flex size-16 items-center justify-center rounded-full bg-danger-soft text-[18px] font-semibold text-danger">
             {getInitials(user.name)}
@@ -96,10 +97,9 @@ const ProfilePage = () => {
           </div>
         </section>
 
-        {/* Maʼlumotlar */}
         <section className="panel p-5">
           <h2 className="mb-4 text-[14px] font-semibold text-ink">
-            Hisob maʼlumotlari
+            Hisob ma'lumotlari
           </h2>
 
           <dl className="divide-y divide-line-soft">

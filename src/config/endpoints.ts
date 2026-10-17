@@ -28,6 +28,20 @@ export const endpoints = {
     update: (id: number | string) => `/categories/${id}`,
     remove: (id: number | string) => `/categories/${id}`,
   },
+  genres: {
+    list: "/genres",
+    detail: (id: number | string) => `/genres/${id}`,
+    create: "/genres",
+    update: (id: number | string) => `/genres/${id}`,
+    remove: (id: number | string) => `/genres/${id}`,
+  },
+  authors: {
+    list: "/authors",
+    detail: (id: number | string) => `/authors/${id}`,
+    create: "/authors",
+    update: (id: number | string) => `/authors/${id}`,
+    remove: (id: number | string) => `/authors/${id}`,
+  },
   users: {
     list: "/users",
     detail: (id: number | string) => `/users/${id}`,

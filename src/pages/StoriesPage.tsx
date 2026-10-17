@@ -30,10 +30,7 @@ const StoriesPage = () => {
   const [tab, setTab] = useState<TabKey>("all");
   const [page, setPage] = useState(1);
 
-  const rows = useMemo(
-    () => dedupeById((data ?? []).map(toStoryRow)),
-    [data],
-  );
+  const rows = useMemo(() => dedupeById((data ?? []).map(toStoryRow)), [data]);
 
   const counts = useMemo(
     () => ({
@@ -65,7 +62,7 @@ const StoriesPage = () => {
     remove: (id) => api.delete(endpoints.stories.remove(id as number)),
     onDeleted: (id) =>
       setData(rows.filter((row) => row.id !== id) as unknown as Story[]),
-    subject: "Bu hikoya ro‘yxatidan o‘chiriladi",
+    subject: "Bu hikoya ro'yxatidan o'chiriladi",
     describe: (id) => {
       const row = rows.find((r) => r.id === id);
       return row ? { id, title: row.title, image: row.image } : null;
@@ -243,6 +240,6 @@ const StoriesPage = () => {
       {del.dialog}
     </div>
   );
-}
+};
 
 export default StoriesPage;

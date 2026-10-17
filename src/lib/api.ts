@@ -27,6 +27,15 @@ export function getErrorMessage(error: unknown): string {
 
     const status = err.response.status;
 
+    if (status === 401) {
+      return "Sessiya tugagan. Qayta kiring.";
+    }
+
+    if (status === 403) {
+      return "Ruxsat yo‘q. Foydalanuvchi huquqlarini tekshiring.";
+    }
+
+    // 502/503/504 — backend ishlamayapti yoki proxi ulanmadi
     if (status === 502 || status === 503 || status === 504) {
       return "Backend server javob bermayapti. VITE_API_URL manzilini tekshiring.";
     }
@@ -71,7 +80,12 @@ class ApiClient {
 
     this.client = axios.create({
       ...base,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        // Cookie-sessiya + CSRF himoyasi (Spring Security, Laravel va h.k.)
+        // uchun majburiy sarlavha
+        "X-Requested-With": "XMLHttpRequest",
+      },
     });
 
     this.refreshClient = axios.create({
@@ -100,9 +114,12 @@ class ApiClient {
           | InternalAxiosRequestConfig
           | undefined;
 
-        if (!originalRequest || error.response?.status !== 401) {
-          return Promise.reject(error);
-        }
+        if (!originalRequest) return Promise.reject(error);
+
+        // Ko'p backend token muammosi uchun 401 emas, 403 qaytaradi —
+        // ikkalasida ham sessiyani yangilab, so'rovni qayta yuboramiz.
+        const status = error.response?.status;
+        if (status !== 401 && status !== 403) return Promise.reject(error);
 
         const isAuthCall = AUTH_PATHS.some((path) =>
           originalRequest.url?.includes(path),
@@ -173,7 +190,6 @@ class ApiClient {
     return this.client.delete<T>(url, config).then((r) => r.data);
   }
 
-  /** Fayl yuklash — Content-Type axios'ning o'ziga qoldiriladi (multipart/form-data) */
   upload<T>(
     url: string,
     file: File | Blob,

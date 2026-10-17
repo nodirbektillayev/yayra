@@ -35,7 +35,7 @@ interface ActivityForm {
 
 const AGE_RANGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const DURATIONS = [5, 10, 15, 20, 25, 30, 45, 60, 90, 120];
-const DIFFICULTIES = ["Oson", "O‘rta", "Qiyin"];
+const DIFFICULTIES = ["Oson", "O'rta", "Qiyin"];
 const CATEGORIES = ["Ijodkorlik", "Mantiq", "Nozik motorika", "Ilmiy izlanish"];
 
 const emptyForm: ActivityForm = {
@@ -84,10 +84,9 @@ const ActivityFormPage = () => {
     error,
     refetch,
     setData,
-  } = useApi<Activity>(
-    isEdit ? endpoints.activities.detail(id!) : null,
-    { enabled: isEdit },
-  );
+  } = useApi<Activity>(isEdit ? endpoints.activities.detail(id!) : null, {
+    enabled: isEdit,
+  });
 
   const [form, setForm] = useState<ActivityForm>(emptyForm);
   const [steps, setSteps] = useState<Step[]>([
@@ -98,7 +97,6 @@ const ActivityFormPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadedId, setLoadedId] = useState<string | null>(null);
 
-  // Backend ma'lumotini forma holatiga bir marta ko'chirish
   if (isEdit && activity && loadedId !== String(activity.id)) {
     setLoadedId(String(activity.id));
     setForm(fromActivity(activity));
@@ -147,7 +145,6 @@ const ActivityFormPage = () => {
     status,
   });
 
-
   const persist = async (status: StatusKey, silent = false) => {
     if (!validate()) {
       notify.warning("Majburiy maydonlarni to‘ldiring");
@@ -168,7 +165,10 @@ const ActivityFormPage = () => {
         setData(updated ?? activity ?? null);
         if (silent) notify.success("O‘zgarishlar saqlandi");
       } else {
-        const created = await api.post<Activity>(endpoints.activities.create, payload);
+        const created = await api.post<Activity>(
+          endpoints.activities.create,
+          payload,
+        );
         notify.success("Yaratildi");
         navigate(`/dashboard/activities/${created?.id ?? ""}/edit`, {
           replace: true,
@@ -205,7 +205,11 @@ const ActivityFormPage = () => {
         badge={<StatusTag status={form.status} />}
       />
 
-      <StateMessage isLoading={isLoading} error={error} onRetry={() => void refetch()}>
+      <StateMessage
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => void refetch()}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -233,7 +237,12 @@ const ActivityFormPage = () => {
                 />
               </Field>
 
-              <Field label="Tavsif" className="mt-4" required error={errors.content}>
+              <Field
+                label="Tavsif"
+                className="mt-4"
+                required
+                error={errors.content}
+              >
                 <TextArea
                   rows={4}
                   value={form.content}
@@ -367,7 +376,9 @@ const ActivityFormPage = () => {
                 <Field label="Holat">
                   <SelectInput
                     value={form.status}
-                    onChange={(e) => patch("status", e.target.value as StatusKey)}
+                    onChange={(e) =>
+                      patch("status", e.target.value as StatusKey)
+                    }
                   >
                     {STATUS_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -396,7 +407,6 @@ const ActivityFormPage = () => {
           </div>
         </form>
       </StateMessage>
-
     </div>
   );
 };

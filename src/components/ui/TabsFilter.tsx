@@ -11,11 +11,10 @@ interface TabsFilterProps {
   active: string;
   onChange: (key: string) => void;
   className?: string;
-  /** Har bir tab yonidagi element (masalan teg) */
+
   renderExtra?: (tab: FilterTab) => ReactNode;
 }
 
-/** Dizayndagi kabi yumshoq (pill) tablar. */
 export function TabsFilter({
   tabs,
   active,

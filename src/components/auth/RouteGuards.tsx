@@ -10,7 +10,6 @@ function FullPageLoader() {
   );
 }
 
-/** Faqat tizimga kirgan foydalanuvchilar uchun. */
 export function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
@@ -22,7 +21,6 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
-/** Login sahifasi — allaqachon kirgan bo'lsa dashboard'ga yuboradi. */
 export function PublicOnlyRoute() {
   const { isAuthenticated, isLoading } = useAuth();
 

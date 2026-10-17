@@ -1,8 +1,5 @@
-/** Ro'yxatlardagi holat. Backend `status` maydonini yuborishni boshlagan
- *  bo'lgach, boshqa qiymatlar ham qo'shilishi mumkin. */
 export type StatusKey = "draft" | "review" | "published" | "archived";
 
-/** Sahifadagi filtr tablari uchun kalit */
 export type TabKey = "all" | "draft" | "review" | "published";
 
 export interface StatusMeta {
@@ -28,7 +25,6 @@ export function statusMeta(status: StatusKey): StatusMeta {
   return STATUS[status] ?? STATUS.draft;
 }
 
-/** Ro'yxat sahifalaridagi tablar (dizayn bilan bir xil). */
 export const LIST_TABS: { key: TabKey; label: string }[] = [
   { key: "all", label: "Hammasi" },
   { key: "draft", label: "Draft" },

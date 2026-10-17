@@ -1,6 +1,6 @@
 import type { StatusKey } from "@/config/status";
-import type { Activity, Story, User } from "@/types/api";
-import { formatFullName, localizedName } from "@/utils/formatters";
+import type { Activity, Author, Story, User } from "@/types/api";
+import { formatFullName, getInitials, localizedName } from "@/utils/formatters";
 
 /**
  * Backend javobini dizayndagi jadval uchun kerakli ko'rinishga o'giradi.
@@ -133,4 +133,31 @@ export function dedupeById<T extends { id: number }>(items: T[]): T[] {
     map.set(item.id, existing ? { ...existing, ...item } : item);
   }
   return [...map.values()];
+}
+
+export interface AuthorRow {
+  id: number;
+  name: string;
+  firstName: string;
+  middleName: string | null;
+  lastName: string;
+  initials: string;
+  
+  storyCount: number;
+}
+
+ 
+export function toAuthorRow(author: Author, storyCount = 0): AuthorRow {
+  const firstName = author.firstName ?? "";
+  const lastName = author.lastName ?? "";
+
+  return {
+    id: author.id,
+    name: formatFullName(author) || "—",
+    firstName,
+    middleName: author.middleName ?? null,
+    lastName,
+    initials: getInitials(`${firstName} ${lastName}`),
+    storyCount,
+  };
 }

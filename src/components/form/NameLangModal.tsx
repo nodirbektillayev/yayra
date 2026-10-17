@@ -6,28 +6,34 @@ import { Modal } from "antd";
 import { useState } from "react";
 import type { Lang } from "@/types/api";
 
-export interface CategoryDraft {
+export interface NameLangDraft {
   id?: number;
   name: string;
   lang: Lang;
 }
 
-interface CategoryModalProps {
+interface NameLangModalProps {
   open: boolean;
-  draft: CategoryDraft | null;
+  draft: NameLangDraft | null;
   onClose: () => void;
   onSaved: () => void;
   endpoints: { create: string; update: (id: number) => string };
+  /** "Kategoriya" / "Janr" — sarlavha va tugmalarda ishlatiladi */
+  noun?: { singular: string; genitive: string };
 }
 
-/** Kategoriya qo'shish / tahrirlash modali. */
-export default function CategoryModal({
+/**
+ * Nomi + tildan iborat yozuv qo'shish/tahrirlash modali.
+ * Kategoriyalar va Genres uchun umumiy.
+ */
+export default function NameLangModal({
   open,
   draft,
   onClose,
   onSaved,
   endpoints: ep,
-}: CategoryModalProps) {
+  noun = { singular: "kategoriya", genitive: "Kategoriyani" },
+}: NameLangModalProps) {
   const notify = useNotify();
   const [name, setName] = useState("");
   const [lang, setLang] = useState<Lang>("uz");
@@ -61,10 +67,10 @@ export default function CategoryModal({
     try {
       if (draft?.id) {
         await api.put(ep.update(draft.id), { name: name.trim(), lang });
-        notify.success("Kategoriya yangilandi");
+        notify.success("O‘zgarishlar saqlandi");
       } else {
         await api.post(ep.create, { name: name.trim(), lang });
-        notify.success("Kategoriya qo‘shildi");
+        notify.success(`${cap(noun.singular)} qo‘shildi`);
       }
       onSaved();
       close();
@@ -83,7 +89,11 @@ export default function CategoryModal({
       okText={draft?.id ? "Saqlash" : "Qo‘shish"}
       cancelText="Bekor qilish"
       confirmLoading={isSaving}
-      title={draft?.id ? "Kategoriyani tahrirlash" : "Yangi guruh"}
+      title={
+        draft?.id
+          ? `${noun.genitive} tahrirlash`
+          : `Yangi ${noun.singular}`
+      }
       centered
       destroyOnHidden
     >
@@ -91,7 +101,7 @@ export default function CategoryModal({
         <Field label="Nomi" required error={error ?? undefined}>
           <TextInput
             value={name}
-            placeholder="Masalan: Yosh guruhlari"
+            placeholder="Masalan: Sarguzasht"
             onChange={(e) => {
               setName(e.target.value);
               setError(null);
@@ -112,4 +122,8 @@ export default function CategoryModal({
       </div>
     </Modal>
   );
+}
+
+function cap(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

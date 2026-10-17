@@ -1,13 +1,14 @@
 import { Table, type TableProps } from "antd";
 import type { ReactNode } from "react";
 
-interface TableCardProps<T extends object>
-  extends Omit<TableProps<T>, "title" | "footer"> {
-  /** Yuqoridagi sarlavha + hisob */
+interface TableCardProps<T extends object> extends Omit<
+  TableProps<T>,
+  "title" | "footer"
+> {
   title?: ReactNode;
   count?: ReactNode;
   extra?: ReactNode;
-  /** Jadval ostidagi blok (pagination, izoh) */
+
   footer?: ReactNode;
 }
 

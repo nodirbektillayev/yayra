@@ -37,7 +37,6 @@ const LoginPage = () => {
         </span>
       </div>
 
-      {/* Forma */}
       <div className="panel w-full max-w-84 p-6">
         <h1 className="text-[22px] font-semibold text-ink">Kirish</h1>
         <p className="mt-1 mb-6 text-[13px] text-muted">
@@ -62,15 +61,15 @@ const LoginPage = () => {
           onFinish={onFinish}
         >
           <Form.Item
-            label="Email"
+            label="Username"
             name="username"
             rules={[
-              { required: true, message: "Email kiriting" },
-              { type: "email", message: "Email to'g'ri emas" },
+              { required: true, message: "Username kiriting" },
+              { type: "email", message: "Username to'g'ri emas" },
             ]}
           >
             <Input
-              placeholder="malika@yayra.uz"
+              placeholder="malika"
               autoComplete="username"
               size="large"
               className="field"

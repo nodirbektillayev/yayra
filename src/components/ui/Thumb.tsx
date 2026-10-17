@@ -2,7 +2,7 @@ interface ThumbProps {
   src?: string | null;
   alt: string;
   size?: "sm" | "md";
-  /** Video/audio belgisi */
+
   badge?: React.ReactNode;
   className?: string;
 }
@@ -12,7 +12,6 @@ const SIZES = {
   md: "size-11 rounded-lg",
 } as const;
 
-/** Jadval va kartalardagi kichik rasm. */
 export function Thumb({
   src,
   alt,

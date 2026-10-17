@@ -7,10 +7,12 @@ const DashboardLayout = lazy(
   () => import("@/components/layout/DashboardLayout"),
 );
 const ActivitiesPage = lazy(() => import("@/pages/ActivitiesPage"));
+const AuthorsPage = lazy(() => import("@/pages/AuthorsPage"));
 const ActivityFormPage = lazy(() => import("@/pages/ActivityFormPage"));
 const AdminsPage = lazy(() => import("@/pages/AdminsPage"));
 const CategoriesPage = lazy(() => import("@/pages/CategoriesPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
+const GenresPage = lazy(() => import("@/pages/GenresPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const MediaLibraryPage = lazy(() => import("@/pages/MediaLibraryPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -48,6 +50,8 @@ const AppRoutes = () => (
           <Route path="stories/:id/edit" element={<StoryFormPage />} />
           <Route path="stories/:id" element={<StoryDetailPage />} />
 
+          <Route path="genres" element={<GenresPage />} />
+          <Route path="authors" element={<AuthorsPage />} />
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="media-library" element={<MediaLibraryPage />} />
           <Route path="users" element={<UsersPage />} />

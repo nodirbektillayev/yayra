@@ -10,7 +10,6 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/** Ro'yxat bo'lganda ko'rsatiladigan bo'sh holat (dizayndagi kabi). */
 export function EmptyState({
   icon: Icon,
   title,

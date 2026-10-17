@@ -1,4 +1,4 @@
-import CategoryModal, { type CategoryDraft } from "@/components/form/CategoryModal";
+import NameLangModal, { type NameLangDraft } from "@/components/form/NameLangModal";
 import DataCard from "@/components/ui/DataCard";
 import PageHeader from "@/components/ui/PageHeader";
 import TabsFilter, { type FilterTab } from "@/components/ui/TabsFilter";
@@ -29,7 +29,7 @@ interface GroupRow {
 const CategoriesPage = () => {
   const [tab, setTab] = useState("age");
   const [lang, setLang] = useState<Lang>("uz");
-  const [draft, setDraft] = useState<CategoryDraft | null>(null);
+  const [draft, setDraft] = useState<NameLangDraft | null>(null);
 
   const { items, isLoading, error, fetchAll } = useCrud<Category>({
     endpoints: { list: endpoints.categories.list },
@@ -196,7 +196,7 @@ const CategoriesPage = () => {
 
       {del.dialog}
 
-      <CategoryModal
+      <NameLangModal
         open={draft !== null}
         draft={draft}
         onClose={() => setDraft(null)}
