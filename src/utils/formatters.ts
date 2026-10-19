@@ -7,11 +7,6 @@ export function currentLang(): Lang {
   return (env.DEFAULT_LANG as Lang) || FALLBACK_LANG;
 }
 
-/**
- * Backend ko'p tilli maydonlarni JSON satr sifatida qaytaradi:
- * "{\"en\": \"Adventure\", \"uz\": \"Sarguzasht\"}".
- * Bu funksiya uni obyektga aylantiradi. Buzilgan qiymatda "" qaytaradi.
- */
 export function parseLocalized(value: unknown): LocalizedMap {
   if (!value) return {};
   if (typeof value === "object") return value as LocalizedMap;

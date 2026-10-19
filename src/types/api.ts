@@ -38,15 +38,25 @@ export interface LoginCredentials {
   password: string;
 }
 
+/**
+ * Login javobi. Backend hozircha:
+ *   { token, tokenType, expiresIn, userId }
+ * qaytaradi. Boshqa variantlar (user/accessToken) ham qo'llab-quvvatlanadi.
+ */
 export interface LoginPayload {
-  user: AuthUser;
-  accessToken: string;
-  expiresIn: number;
+  token?: string;
+  accessToken?: string;
+  tokenType?: string;
+  expiresIn?: number;
+  userId?: number;
+  user?: AuthUser;
 }
 
 export interface RefreshPayload {
-  accessToken: string;
-  expiresIn: number;
+  token?: string;
+  accessToken?: string;
+  tokenType?: string;
+  expiresIn?: number;
 }
 
  

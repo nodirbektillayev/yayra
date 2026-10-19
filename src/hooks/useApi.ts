@@ -11,17 +11,10 @@ export interface UseApiResult<T> {
 }
 
 interface UseApiOptions extends AxiosRequestConfig {
-  /** false bo'lsa so'rov yuborilmaydi (masalan, id kelganda) */
   enabled?: boolean;
-  /** mount'da avtomatik yuklash (default: true) */
   immediate?: boolean;
 }
 
-/**
- * GET so'rovini boshqaradi: loading / error / refetch.
- *
- * const { data, isLoading, error, refetch } = useApi<Story[]>("/stories");
- */
 export function useApi<T>(
   url: string | null,
   { enabled = true, immediate = true, ...config }: UseApiOptions = {},
@@ -64,6 +57,7 @@ export function useApi<T>(
         setIsLoading(false);
       }
     }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, enabled, paramsKey, headersKey]);
 
@@ -74,7 +68,6 @@ export function useApi<T>(
 
   useEffect(() => {
     if (!immediate) return;
-    // setTimeout orqali effect tanasidan setState chaqirilmasligini ta'minlaymiz
     const timer = window.setTimeout(() => void loadRef.current());
     return () => window.clearTimeout(timer);
   }, [load, immediate]);

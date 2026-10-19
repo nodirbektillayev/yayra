@@ -1,6 +1,11 @@
 import { env } from "@/config/env";
 import { AUTH_PATHS, endpoints } from "@/config/endpoints";
-import { clearAccessToken, getAccessToken, setAccessToken } from "@/lib/token";
+import {
+  clearAccessToken,
+  getAuthorizationHeader,
+  setAccessToken,
+  setTokenScheme,
+} from "@/lib/token";
 import type { RefreshPayload } from "@/types/api";
 import axios, {
   type AxiosError,
@@ -35,7 +40,6 @@ export function getErrorMessage(error: unknown): string {
       return "Ruxsat yo‘q. Foydalanuvchi huquqlarini tekshiring.";
     }
 
-    // 502/503/504 — backend ishlamayapti yoki proxi ulanmadi
     if (status === 502 || status === 503 || status === 504) {
       return "Backend server javob bermayapti. VITE_API_URL manzilini tekshiring.";
     }
@@ -82,8 +86,6 @@ class ApiClient {
       ...base,
       headers: {
         "Content-Type": "application/json",
-        // Cookie-sessiya + CSRF himoyasi (Spring Security, Laravel va h.k.)
-        // uchun majburiy sarlavha
         "X-Requested-With": "XMLHttpRequest",
       },
     });
@@ -99,9 +101,9 @@ class ApiClient {
   private setupInterceptors(): void {
     this.client.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        const token = getAccessToken();
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
+        const authorization = getAuthorizationHeader();
+        if (authorization) {
+          config.headers.Authorization = authorization;
         }
         return config;
       },
@@ -116,8 +118,6 @@ class ApiClient {
 
         if (!originalRequest) return Promise.reject(error);
 
-        // Ko'p backend token muammosi uchun 401 emas, 403 qaytaradi —
-        // ikkalasida ham sessiyani yangilab, so'rovni qayta yuboramiz.
         const status = error.response?.status;
         if (status !== 401 && status !== 403) return Promise.reject(error);
 
@@ -132,8 +132,11 @@ class ApiClient {
         originalRequest._retry = true;
 
         try {
-          const newAccessToken = await this.refreshSession();
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          await this.refreshSession();
+          const authorization = getAuthorizationHeader();
+          if (authorization) {
+            originalRequest.headers.Authorization = authorization;
+          }
           return this.client(originalRequest);
         } catch (refreshError) {
           this.handleAuthFailure();
@@ -147,8 +150,12 @@ class ApiClient {
     this.refreshPromise ??= this.refreshClient
       .post<RefreshPayload>(endpoints.auth.refresh)
       .then(({ data }) => {
-        setAccessToken(data.accessToken, data.expiresIn);
-        return data.accessToken;
+        const token = data.accessToken ?? data.token;
+        if (!token) throw new Error("Refresh javobida token yo‘q");
+
+        setTokenScheme(data.tokenType);
+        setAccessToken(token, data.expiresIn ?? 3600);
+        return token;
       })
       .finally(() => {
         this.refreshPromise = null;

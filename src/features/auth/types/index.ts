@@ -3,7 +3,7 @@ import type { AuthUser, LoginCredentials, LoginPayload } from "@/types/api";
 export type { AuthUser };
 
 export interface RegisterData {
-  email: string;
+  username: string;
   password: string;
   name: string;
 }

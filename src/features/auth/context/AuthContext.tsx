@@ -1,9 +1,13 @@
 import { env } from "@/config/env";
 import { endpoints } from "@/config/endpoints";
 import { AuthContext } from "@/features/auth/context/AuthContextDef";
-import type { AuthUser, LoginCredentials, LoginPayload } from "@/features/auth/types";
+import type {
+  AuthUser,
+  LoginCredentials,
+  LoginPayload,
+} from "@/features/auth/types";
 import { api, getErrorMessage } from "@/lib/api";
-import { clearAccessToken, setAccessToken } from "@/lib/token";
+import { clearAccessToken, setAccessToken, setTokenScheme } from "@/lib/token";
 import { useAuthStore } from "@/store/authStore";
 import { useCallback, useEffect, type ReactNode } from "react";
 
@@ -25,7 +29,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(me);
   }, [setUser]);
 
-  // Ilgari sessiya (httpOnly refresh cookie) orqali tiklash
   useEffect(() => {
     if (env.BYPASS_AUTH) {
       setUser({
@@ -57,7 +60,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [setUser, setLoading, storeLogout]);
 
-  // Token yangilashda muvaffaqiyatsiz bo'lsa majburan chiqish
   useEffect(() => {
     const onForcedLogout = () => storeLogout();
     window.addEventListener("auth:logout", onForcedLogout);
@@ -69,12 +71,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearError();
       setLoading(true);
       try {
-        const data = await api.post<LoginPayload>(
-          endpoints.auth.login,
-          credentials,
-        );
-        setAccessToken(data.accessToken, data.expiresIn);
-        setUser(data.user);
+        const raw = await api.post<unknown>(endpoints.auth.login, credentials);
+
+        // Backend javobi:
+        //   { token, tokenType, expiresIn, userId }
+        // Ba'zilari esa { user, accessToken, expiresIn } yoki { data: {...} }
+        // qaytaradi — hammasini qo'llab-quvvatlaymiz.
+        const data = unwrapPayload(raw) as LoginPayload;
+
+        const token = data.accessToken ?? data.token;
+
+        if (token) {
+          setTokenScheme(data.tokenType);
+          setAccessToken(token, data.expiresIn ?? 3600);
+        } else {
+          // Token umuman kelmasa — cookie sessiyani yangilab olamiz
+          await api.refreshSession();
+        }
+
+        // User javobda kelmasa — /auth/me orqali olamiz
+        if (data.user) {
+          setUser(data.user);
+        } else {
+          const me = await api.get<AuthUser>(endpoints.auth.me);
+          setUser(me);
+        }
       } catch (err) {
         const message = getErrorMessage(err);
         setError(message);
@@ -113,4 +134,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+/** Javob { data: {...} } ichida bo'lsa ichki obyektni qaytaradi. */
+function unwrapPayload(raw: unknown): unknown {
+  if (raw && typeof raw === "object" && "data" in raw) {
+    const inner = (raw as { data: unknown }).data;
+    if (inner && typeof inner === "object") return inner;
+  }
+  return raw;
 }

@@ -29,7 +29,6 @@ const LoginPage = () => {
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-10">
-      {/* Logo */}
       <div className="mb-8 flex items-center gap-2">
         <img src={MainLogo} alt="" className="size-7" />
         <span className="text-[19px] font-semibold tracking-wide text-ink">
@@ -65,7 +64,14 @@ const LoginPage = () => {
             name="username"
             rules={[
               { required: true, message: "Username kiriting" },
-              { type: "email", message: "Username to'g'ri emas" },
+              {
+                min: 3,
+                message: "Username kamida 3 ta belgidan iborat bo'lishi kerak!",
+              },
+              {
+                max: 20,
+                message: "Username 20 ta belgidan oshmasligi kerak!",
+              },
             ]}
           >
             <Input
