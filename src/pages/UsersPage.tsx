@@ -2,6 +2,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import PaginationBar from "@/components/ui/PaginationBar";
 import TableCard from "@/components/ui/TableCard";
+import { endpoints } from "@/config/endpoints";
 import { useApi } from "@/hooks/useApi";
 import { Info, Search, UserPlus, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -13,7 +14,9 @@ import { toUserRow, type UserRow } from "@/utils/presenters";
 const PAGE_SIZE = 7;
 
 const UsersPage = () => {
-  const { data, isLoading, error, refetch } = useApi<User[]>("/users/");
+  const { data, isLoading, error, refetch } = useApi<User[]>(
+    endpoints.users.list,
+  );
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 

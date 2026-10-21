@@ -1,9 +1,9 @@
 export const endpoints = {
   auth: {
     login: "/auth/login",
+    password: "/auth/password",
     logout: "/auth/logout",
     refresh: "/auth/refresh",
-    me: "/auth/login",
   },
   stories: {
     list: "/stories",
@@ -45,9 +45,6 @@ export const endpoints = {
   users: {
     list: "/users",
     detail: (id: number | string) => `/users/${id}`,
-    create: "/users",
-    update: (id: number | string) => `/users/${id}`,
-    remove: (id: number | string) => `/users/${id}`,
   },
   admins: {
     list: "/admins",
@@ -57,9 +54,12 @@ export const endpoints = {
     remove: (id: number | string) => `/admins/${id}`,
   },
   media: {
-    list: "/media",
-    upload: "/media",
-    remove: (id: number | string) => `/media/${id}`,
+    list: "/files",
+    upload: "/files",
+    detail: (id: number | string) => `/files/${id}`,
+  },
+  profile: {
+    summary: "/profile/summary",
   },
 } as const;
 

@@ -2,16 +2,6 @@ import type { StatusKey } from "@/config/status";
 import type { Activity, Author, Story, User } from "@/types/api";
 import { formatFullName, getInitials, localizedName } from "@/utils/formatters";
 
-/**
- * Backend javobini dizayndagi jadval uchun kerakli ko'rinishga o'giradi.
- *
- * DIQQAT: backend hozircha `status`, `createdAt`, `updatedAt` maydonlarini
- * yubormayapti. Quyidagi mantiq vaqtinchalik:
- *   - activity.deleted === true  -> arxiv
- *   - boshqa holatda             -> chop etilgan
- * Backend maydonlarni qo'shgach bu joy o'zgaradi, sahifalar esa tegilmaydi.
- */
-
 export interface StoryRow {
   id: number;
   title: string;
@@ -142,11 +132,10 @@ export interface AuthorRow {
   middleName: string | null;
   lastName: string;
   initials: string;
-  
+
   storyCount: number;
 }
 
- 
 export function toAuthorRow(author: Author, storyCount = 0): AuthorRow {
   const firstName = author.firstName ?? "";
   const lastName = author.lastName ?? "";

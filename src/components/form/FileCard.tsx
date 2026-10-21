@@ -1,3 +1,4 @@
+import { endpoints } from "@/config/endpoints";
 import { useFilePreview } from "@/hooks/useFilePreview";
 import { api, getErrorMessage } from "@/lib/api";
 import { FileAudio, Image as ImageIcon, Trash2, Upload } from "lucide-react";
@@ -7,12 +8,12 @@ import { formatBytes } from "@/utils/formatters";
 
 interface FileCardProps {
   title: string;
-  /** Rasm yoki audio */
+
   kind: "image" | "audio";
-  /** Mavjud fayl (tahrirlash holati) */
+
   value?: string | null;
   onChange: (url: string | null) => void;
-  /** Yuklashdan keyin saqlanadigan maydon nomi */
+
   fieldName?: string;
   maxSizeMb?: number;
   caption?: string;
@@ -43,17 +44,34 @@ export default function FileCard({
     if (!preview.file) return;
     setIsUploading(true);
     try {
-      const response = await api.upload<{ url?: string } | string>(
-        "/media",
+      const response = await api.upload<unknown>(
+        endpoints.media.upload,
         preview.file.file,
         fieldName,
       );
-      const url =
-        typeof response === "string"
-          ? response
-          : (response?.url ?? preview.file.url);
 
-      onChange(url);
+      let serverUrl: string | undefined;
+      if (typeof response === "string") {
+        serverUrl = response;
+      } else if (response && typeof response === "object") {
+        const obj = response as Record<string, unknown>;
+        const inner = (
+          obj.data && typeof obj.data === "object" ? obj.data : obj
+        ) as Record<string, unknown>;
+
+        serverUrl = (inner.downloadUrl ??
+          inner.url ??
+          inner.path ??
+          inner.file ??
+          inner.fileUrl ??
+          inner.mediaUrl) as string | undefined;
+      }
+
+      if (!serverUrl) {
+        throw new Error("Serverdan fayl manzili (URL) qaytmadi");
+      }
+      serverUrl = serverUrl.replace("/api/api/", "/api/");
+      onChange(serverUrl);
       notify.success("Fayl yuklandi");
       preview.reset();
     } catch (err) {
@@ -75,7 +93,6 @@ export default function FileCard({
         onChange={(e) => preview.accept(e.target.files?.[0] ?? null)}
       />
 
-      {/* Tanlangan (saqlanmagan) fayl */}
       {preview.file && !isUploading && (
         <div className="mt-4 rounded-field border border-brand-line bg-brand-soft/40 p-3">
           <p className="truncate text-[13px] font-medium text-ink">

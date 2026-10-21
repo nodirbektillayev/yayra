@@ -73,7 +73,7 @@ const StoriesPage = () => {
     {
       title: "",
       key: "image",
-      width: 56,
+      width: 100,
       render: (_, row) => <Thumb src={row.image} alt={row.title} size="md" />,
     },
     {

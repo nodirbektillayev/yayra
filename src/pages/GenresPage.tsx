@@ -58,11 +58,11 @@ const GenresPage = () => {
     }
 
     const counts = new Map<number, number>();
-    const seen = new Set<number>();
     for (const story of stories.data ?? []) {
+      const seenInStory = new Set<number>();
       for (const genre of story.genres ?? []) {
-        if (seen.has(genre.id)) continue;
-        seen.add(genre.id);
+        if (seenInStory.has(genre.id)) continue;
+        seenInStory.add(genre.id);
         counts.set(genre.id, (counts.get(genre.id) ?? 0) + 1);
       }
     }

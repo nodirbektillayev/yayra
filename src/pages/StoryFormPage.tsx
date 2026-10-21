@@ -70,7 +70,7 @@ const emptyForm: StoryForm = {
   audioUrl: "",
   activityId: null,
   lang: "uz",
-  status: "draft",
+  status: "PUBLISHED",
 };
 
 const StoryFormPage = () => {
@@ -79,10 +79,9 @@ const StoryFormPage = () => {
   const notify = useNotify();
   const isEdit = Boolean(id);
 
-  const story = useApi<Story>(
-    isEdit ? endpoints.stories.detail(id!) : null,
-    { enabled: isEdit },
-  );
+  const story = useApi<Story>(isEdit ? endpoints.stories.detail(id!) : null, {
+    enabled: isEdit,
+  });
   const activities = useApi<Activity[]>(endpoints.activities.list);
 
   const [form, setForm] = useState<StoryForm>(emptyForm);
@@ -94,7 +93,6 @@ const StoryFormPage = () => {
 
   const data = story.data;
 
-  // Backend ma'lumotini forma holatiga bir marta ko'chirish
   if (isEdit && data && loadedId !== String(data.id)) {
     setLoadedId(String(data.id));
     const translation = getTranslation(data.translations, "uz");
@@ -108,7 +106,7 @@ const StoryFormPage = () => {
       audioUrl: "",
       activityId: null,
       lang: "uz",
-      status: "published",
+      status: "PUBLISHED",
     });
   }
 
@@ -132,9 +130,15 @@ const StoryFormPage = () => {
     categoryId: form.categoryId,
     activityId: form.activityId,
     themes,
-    deleted: status === "draft",
+    deleted: status === "DRAFT",
     status,
-    translations: [{ lang: form.lang, title: form.name.trim(), content: form.content.trim() }],
+    translations: [
+      {
+        lang: form.lang,
+        title: form.name.trim(),
+        content: form.content.trim(),
+      },
+    ],
   });
 
   const persist = async (status: StatusKey, silent = false) => {
@@ -157,9 +161,12 @@ const StoryFormPage = () => {
         story.setData(updated ?? data ?? null);
         if (silent) notify.success("O‘zgarishlar saqlandi");
       } else {
-        const created = await api.post<Story>(endpoints.stories.create, payload);
+        const created = await api.post<Story>(
+          endpoints.stories.create,
+          payload,
+        );
         notify.success("Yaratildi");
-        navigate(`/dashboard/stories/${created?.id ?? ""}/edit`, {
+        navigate(`/dashboard/stories/${created?.id ?? ""}`, {
           replace: true,
         });
         return;
@@ -207,7 +214,7 @@ const StoryFormPage = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void persist("published");
+            void persist("PUBLISHED");
           }}
           className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]"
         >
@@ -225,7 +232,12 @@ const StoryFormPage = () => {
                 />
               </Field>
 
-              <Field label="Hikoya matni" className="mt-4" required error={errors.content}>
+              <Field
+                label="Hikoya matni"
+                className="mt-4"
+                required
+                error={errors.content}
+              >
                 <TextArea
                   rows={14}
                   value={form.content}
@@ -242,7 +254,7 @@ const StoryFormPage = () => {
                   <input
                     type="checkbox"
                     defaultChecked
-                    className="size-4 accent-[#3975ed]"
+                    className="size-4 accent-brand"
                   />
                   HTML teglari
                 </label>
@@ -369,7 +381,9 @@ const StoryFormPage = () => {
                 <Field label="Holat">
                   <SelectInput
                     value={form.status}
-                    onChange={(e) => patch("status", e.target.value as StatusKey)}
+                    onChange={(e) =>
+                      patch("status", e.target.value as StatusKey)
+                    }
                   >
                     {STATUS_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -390,15 +404,14 @@ const StoryFormPage = () => {
           <div className="lg:col-span-2">
             <FormFooter
               onCancel={() => navigate("/dashboard/stories")}
-              onSave={() => void persist("draft", true)}
-              onSubmit={() => void persist("review")}
+              onSave={() => void persist("DRAFT", true)}
+              onSubmit={() => void persist("REVIEW")}
               isSaving={isSaving}
               isSubmitting={isSubmitting}
             />
           </div>
         </form>
       </StateMessage>
-
     </div>
   );
 };

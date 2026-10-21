@@ -51,7 +51,7 @@ const emptyForm: ActivityForm = {
   categoryId: null,
   pictureUrl: "",
   audioUrl: "",
-  status: "draft",
+  status: "DRAFT",
 };
 
 function fromActivity(item: Activity): ActivityForm {
@@ -68,7 +68,7 @@ function fromActivity(item: Activity): ActivityForm {
     categoryId: item.categoryId ?? null,
     pictureUrl: item.pictureUrl ?? "",
     audioUrl: "",
-    status: item.deleted ? "draft" : "published",
+    status: item.deleted ? "DRAFT" : "PUBLISHED",
   };
 }
 
@@ -124,26 +124,44 @@ const ActivityFormPage = () => {
     return Object.keys(next).length === 0;
   }, [form.content, form.name]);
 
-  const buildPayload = (status: StatusKey) => ({
-    name: form.name.trim(),
-    originalName: form.originalName.trim() || form.name.trim(),
-    content: form.content.trim(),
-    type: form.type,
-    difficultyLevel: form.difficultyLevel,
-    neededTime: Number(form.neededTime) || 0,
-    minAge: Number(form.minAge) || 0,
-    maxAge: Number(form.maxAge) || 0,
-    materials: form.materials
+  const DIFFICULTY_MAP: Record<string, string> = {
+    Oson: "EASY",
+    "O'rta": "MEDIUM",
+    Qiyin: "HARD",
+  };
+
+  const buildPayload = (status: StatusKey) => {
+    const materialsList = form.materials
       .split(",")
       .map((m) => m.trim())
-      .filter(Boolean),
-    steps: steps.map((s) => s.text.trim()).filter(Boolean),
-    categoryId: form.categoryId,
-    pictureUrl: form.pictureUrl || null,
-    audioUrl: form.audioUrl || null,
-    deleted: status === "draft",
-    status,
-  });
+      .filter(Boolean);
+
+    const stepsList = steps.map((s) => s.text.trim()).filter(Boolean);
+
+    return {
+      originalName: form.originalName.trim() || form.name.trim(),
+      neededTime: Number(form.neededTime) || 0,
+      minAge: Number(form.minAge) || 0,
+      maxAge: Number(form.maxAge) || 0,
+      type: form.type,
+      status,
+      pictureUrl: form.pictureUrl,
+      categoryId: form.categoryId,
+
+      audioUrl: form.audioUrl,
+      translations: [
+        {
+          lang: "uz",
+          name: form.name.trim(),
+          content: form.content.trim(),
+          steps: stepsList,
+          difficultyLevel: DIFFICULTY_MAP[form.difficultyLevel] || "EASY",
+          materials: materialsList,
+          msg: "",
+        },
+      ],
+    };
+  };
 
   const persist = async (status: StatusKey, silent = false) => {
     if (!validate()) {
@@ -213,11 +231,10 @@ const ActivityFormPage = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void persist("published");
+            void persist("PUBLISHED");
           }}
           className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]"
         >
-          {/* Asosiy ustun */}
           <div className="space-y-4">
             <section className="panel p-5">
               <h3 className="mb-4 text-[14px] font-semibold text-ink">
@@ -278,13 +295,12 @@ const ActivityFormPage = () => {
             </section>
           </div>
 
-          {/* Yon panel */}
           <aside className="space-y-4">
             <FileCard
               title="Fayllar"
               kind="image"
               value={form.pictureUrl}
-              onChange={(url) => patch("pictureUrl", url ?? "")}
+              onChange={(downloadUrl) => patch("pictureUrl", downloadUrl ?? "")}
               caption="Barcha materiallar"
             />
 
@@ -292,7 +308,7 @@ const ActivityFormPage = () => {
               kind="audio"
               title="Audio fayl"
               value={form.audioUrl}
-              onChange={(url) => patch("audioUrl", url ?? "")}
+              onChange={(downloadUrl) => patch("audioUrl", downloadUrl ?? "")}
             />
 
             <section className="panel p-5">
@@ -399,8 +415,8 @@ const ActivityFormPage = () => {
           <div className="lg:col-span-2">
             <FormFooter
               onCancel={() => navigate("/dashboard/activities")}
-              onSave={() => void persist("draft", true)}
-              onSubmit={() => void persist("review")}
+              onSave={() => void persist("DRAFT", true)}
+              onSubmit={() => void persist("REVIEW")}
               isSaving={isSaving}
               isSubmitting={isSubmitting}
             />

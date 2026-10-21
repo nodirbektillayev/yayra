@@ -13,20 +13,14 @@ export interface UseFilePreviewResult {
   error: string | null;
   setFile: (file: File | null) => void;
   reset: () => void;
-  /** <input type="file"> uchun onChange handleri */
-  handleChange: (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => void;
-  /** URL.createObjectURL yaratish (drag & drop uchun) */
+
+  handleChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+
   accept: (file: File | null | undefined) => void;
 }
 
 const MAX_SIZE_MB = 10;
 
-/**
- * Tanlangan faylning ko'rish URL'i va validatsiyasi.
- * Media kutubxona (rasm/video yuklash) uchun.
- */
 export function useFilePreview({
   maxSizeMb = MAX_SIZE_MB,
   acceptTypes,
@@ -68,7 +62,9 @@ export function useFilePreview({
 
       if (acceptTypes?.length) {
         const ok = acceptTypes.some((type) =>
-          type.endsWith("/*") ? incoming.type.startsWith(type.slice(0, -1)) : incoming.type === type,
+          type.endsWith("/*")
+            ? incoming.type.startsWith(type.slice(0, -1))
+            : incoming.type === type,
         );
         if (!ok) {
           setError("Bu fayl turi qabul qilinmaydi");

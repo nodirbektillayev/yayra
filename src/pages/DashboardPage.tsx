@@ -47,7 +47,8 @@ const DashboardPage = () => {
     activities.isLoading ||
     categories.isLoading ||
     users.isLoading;
-  const error = stories.error ?? activities.error ?? categories.error;
+  const error =
+    stories.error ?? activities.error ?? categories.error ?? users.error;
 
   const refetchAll = () => {
     void stories.refetch();

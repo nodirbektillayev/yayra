@@ -12,9 +12,13 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from =
+  const targetPath =
     (location.state as { from?: { pathname?: string } } | null)?.from
       ?.pathname ?? "/dashboard";
+  const from =
+    targetPath.startsWith("/") && !targetPath.startsWith("//")
+      ? targetPath
+      : "/dashboard";
 
   useEffect(() => clearError, [clearError]);
 

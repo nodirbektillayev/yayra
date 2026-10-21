@@ -1,6 +1,6 @@
-export type StatusKey = "draft" | "review" | "published" | "archived";
+export type StatusKey = "DRAFT" | "REVIEW" | "PUBLISHED" | "ARCHIVED";
 
-export type TabKey = "all" | "draft" | "review" | "published";
+export type TabKey = "all" | "DRAFT" | "REVIEW" | "PUBLISHED";
 
 export interface StatusMeta {
   label: string;
@@ -8,26 +8,26 @@ export interface StatusMeta {
 }
 
 const STATUS: Record<StatusKey, StatusMeta> = {
-  draft: { label: "Draft", className: "bg-neutral-soft text-neutral" },
-  review: { label: "Tekshiruvda", className: "bg-warn-soft text-warn" },
-  published: { label: "Chop etilgan", className: "bg-ok-soft text-ok" },
-  archived: { label: "Arxiv", className: "bg-neutral-soft text-neutral" },
+  DRAFT: { label: "Draft", className: "bg-neutral-soft text-neutral" },
+  REVIEW: { label: "Tekshiruvda", className: "bg-warn-soft text-warn" },
+  PUBLISHED: { label: "Chop etilgan", className: "bg-ok-soft text-ok" },
+  ARCHIVED: { label: "Arxiv", className: "bg-neutral-soft text-neutral" },
 };
 
 export const STATUS_OPTIONS: { value: StatusKey; label: string }[] = [
-  { value: "published", label: "Chop etilgan" },
-  { value: "review", label: "Tekshiruvda" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Arxiv" },
+  { value: "PUBLISHED", label: "Chop etilgan" },
+  { value: "REVIEW", label: "Tekshiruvda" },
+  { value: "DRAFT", label: "Draft" },
+  { value: "ARCHIVED", label: "Arxiv" },
 ];
 
 export function statusMeta(status: StatusKey): StatusMeta {
-  return STATUS[status] ?? STATUS.draft;
+  return STATUS[status] ?? STATUS.DRAFT;
 }
 
 export const LIST_TABS: { key: TabKey; label: string }[] = [
   { key: "all", label: "Hammasi" },
-  { key: "draft", label: "Draft" },
-  { key: "review", label: "Tekshiruvda" },
-  { key: "published", label: "Chop etilgan" },
+  { key: "DRAFT", label: "Draft" },
+  { key: "REVIEW", label: "Tekshiruvda" },
+  { key: "PUBLISHED", label: "Chop etilgan" },
 ];

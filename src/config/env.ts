@@ -3,7 +3,7 @@ const useProxy =
   import.meta.env.DEV && import.meta.env.VITE_USE_PROXY === "true";
 
 const proxyPath = useProxy
-  ? safeUrl(rawBaseUrl).pathname.replace(/\/+$/, "")
+  ? safeUrl(rawBaseUrl).pathname.replace(/\/+$/, "") || "/api"
   : "";
 
 function safeUrl(value: string): URL {

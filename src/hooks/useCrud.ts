@@ -11,14 +11,17 @@ export interface CrudEndpoints<T extends { id: number | string }> {
 interface UseCrudOptions<T extends { id: number | string }> {
   endpoints: CrudEndpoints<T>;
   params?: Record<string, unknown>;
-  /** Server javobidan ro'yxatni ajratib olish (masalan (r) => r.items) */
+
   select?: (response: unknown) => T[];
   onSuccess?: () => void;
-  /** mount'da avtomatik yuklash (default: true) */
+
   immediate?: boolean;
 }
 
-export interface UseCrudResult<T extends { id: number | string }, TCreate = Partial<T>> {
+export interface UseCrudResult<
+  T extends { id: number | string },
+  TCreate = Partial<T>,
+> {
   items: T[];
   setItems: React.Dispatch<React.SetStateAction<T[]>>;
   isLoading: boolean;
@@ -30,11 +33,10 @@ export interface UseCrudResult<T extends { id: number | string }, TCreate = Part
   remove: (id: T["id"]) => Promise<boolean>;
 }
 
-/**
- * To'liq CRUD operatsiyalari (list/create/update/delete).
- * Optimistik yangilash va xatolarni o'zbek tilida ko'rsatadi.
- */
-export function useCrud<T extends { id: number | string }, TCreate = Partial<T>>({
+export function useCrud<
+  T extends { id: number | string },
+  TCreate = Partial<T>,
+>({
   endpoints,
   params,
   select,
@@ -47,8 +49,12 @@ export function useCrud<T extends { id: number | string }, TCreate = Partial<T>>
   const [error, setError] = useState<string | null>(null);
 
   const paramsKey = JSON.stringify(params ?? null);
-  const { list, create: createUrl, update: updateUrl, remove: removeUrl } =
-    endpoints;
+  const {
+    list,
+    create: createUrl,
+    update: updateUrl,
+    remove: removeUrl,
+  } = endpoints;
 
   const fetchAll = useCallback(async () => {
     if (!list) return;
@@ -114,9 +120,7 @@ export function useCrud<T extends { id: number | string }, TCreate = Partial<T>>
       try {
         const updated = await api.put<T>(updateUrl(id), payload);
         setItems((prev) =>
-          prev.map((item) =>
-            item.id === id ? { ...item, ...updated } : item,
-          ),
+          prev.map((item) => (item.id === id ? { ...item, ...updated } : item)),
         );
         onSuccess?.();
         return updated;

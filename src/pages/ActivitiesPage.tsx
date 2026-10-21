@@ -16,7 +16,11 @@ import { useNavigate } from "react-router-dom";
 import type { TableProps } from "antd";
 import type { Activity } from "@/types/api";
 import { formatDate } from "@/utils/formatters";
-import { dedupeById, toActivityRow, type ActivityRow } from "@/utils/presenters";
+import {
+  dedupeById,
+  toActivityRow,
+  type ActivityRow,
+} from "@/utils/presenters";
 
 const PAGE_SIZE = 6;
 
@@ -39,9 +43,9 @@ const ActivitiesPage = () => {
   const counts = useMemo(
     () => ({
       all: rows.length,
-      draft: rows.filter((r) => r.status === "draft").length,
-      review: rows.filter((r) => r.status === "review").length,
-      published: rows.filter((r) => r.status === "published").length,
+      draft: rows.filter((r) => r.status === "DRAFT").length,
+      review: rows.filter((r) => r.status === "REVIEW").length,
+      published: rows.filter((r) => r.status === "PUBLISHED").length,
     }),
     [rows],
   );
@@ -78,7 +82,7 @@ const ActivitiesPage = () => {
     {
       title: "",
       key: "image",
-      width: 56,
+      width: 100,
       render: (_, row) => <Thumb src={row.image} alt={row.title} size="md" />,
     },
     {
@@ -243,7 +247,7 @@ const ActivitiesPage = () => {
       {del.dialog}
     </div>
   );
-}
+};
 
 interface IconActionProps {
   children: React.ReactNode;
