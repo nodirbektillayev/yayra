@@ -36,16 +36,28 @@ const ActivitiesPage = () => {
   const [page, setPage] = useState(1);
 
   const rows = useMemo(
-    () => dedupeById((data ?? []).map(toActivityRow)),
+    () =>
+      dedupeById(
+        (data ?? []).map((item) => {
+          const row = toActivityRow(item);
+          const raw = String(
+            (item as unknown as { status?: string }).status ?? "",
+          ).toUpperCase();
+          const status = (
+            ["DRAFT", "REVIEW", "PUBLISHED"].includes(raw) ? raw : row.status
+          ) as StatusKey;
+          return { ...row, status };
+        }),
+      ),
     [data],
   );
 
   const counts = useMemo(
     () => ({
       all: rows.length,
-      draft: rows.filter((r) => r.status === "DRAFT").length,
-      review: rows.filter((r) => r.status === "REVIEW").length,
-      published: rows.filter((r) => r.status === "PUBLISHED").length,
+      DRAFT: rows.filter((r) => r.status === "DRAFT").length,
+      REVIEW: rows.filter((r) => r.status === "REVIEW").length,
+      PUBLISHED: rows.filter((r) => r.status === "PUBLISHED").length,
     }),
     [rows],
   );
@@ -69,8 +81,8 @@ const ActivitiesPage = () => {
 
   const del = useDeleteConfirm({
     remove: (id) => api.delete(endpoints.activities.remove(id as number)),
-    onDeleted: (id) =>
-      setData(rows.filter((row) => row.id !== id) as unknown as Activity[]),
+
+    onDeleted: (id) => setData((data ?? []).filter((item) => item.id !== id)),
     subject: "Bu activity ro‘yxatidan o‘chiriladi",
     describe: (id) => {
       const row = rows.find((r) => r.id === id);
@@ -102,13 +114,13 @@ const ActivitiesPage = () => {
       width: 110,
     },
     {
-      title: "Davomiylig",
+      title: "Davomiylik",
       dataIndex: "duration",
       responsive: ["lg"],
       width: 120,
     },
     {
-      title: " Kategoriya",
+      title: "Kategoriya",
       dataIndex: "category",
       responsive: ["lg"],
       width: 150,
@@ -169,7 +181,6 @@ const ActivitiesPage = () => {
         }
       />
 
-      {/* Qidirish + tablar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <label className="relative block w-full max-w-64">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
@@ -203,7 +214,7 @@ const ActivitiesPage = () => {
       ) : error ? (
         <div className="panel p-5">
           <p className="text-[14px] font-medium text-ink">
-            Ma’lumotni yuklab bo‘lmadi
+            Ma'lumotni yuklab bo'lmadi
           </p>
           <p className="mt-1 text-[13px] text-muted">{error}</p>
           <button
@@ -219,7 +230,7 @@ const ActivitiesPage = () => {
           <EmptyState
             icon={Shapes}
             title="Hozircha activity yo‘q"
-            description="Barcha ma’lumot shu yerda. Sakalangiz materiallar shu yerda paydo bo‘ladi."
+            description="Yangi activity qo‘shing, u shu yerda paydo bo‘ladi."
             action={{
               label: "Yangi activity",
               icon: <Plus className="size-4" />,

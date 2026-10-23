@@ -71,7 +71,7 @@ const DashboardPage = () => {
     {
       label: "Jami activities",
       value: String(activityRows.length),
-      hint: `${activityRows.filter((a) => a.status === "published").length} ta chop etilgan`,
+      hint: `${activityRows.filter((a) => a.status === "PUBLISHED").length} ta chop etilgan`,
       icon: Shapes,
       tile: "bg-tile-blue",
       iconColor: "text-brand",

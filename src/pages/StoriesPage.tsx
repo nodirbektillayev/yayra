@@ -35,9 +35,9 @@ const StoriesPage = () => {
   const counts = useMemo(
     () => ({
       all: rows.length,
-      draft: rows.filter((r) => r.status === "draft").length,
-      review: rows.filter((r) => r.status === "review").length,
-      published: rows.filter((r) => r.status === "published").length,
+      DRAFT: rows.filter((r) => r.status === "DRAFT").length,
+      REVIEW: rows.filter((r) => r.status === "REVIEW").length,
+      PUBLISHED: rows.filter((r) => r.status === "PUBLISHED").length,
     }),
     [rows],
   );

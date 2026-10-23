@@ -5,13 +5,12 @@ interface FieldProps {
   hint?: string;
   error?: string;
   required?: boolean;
-  /** Yon paneldagi qisqa matn (masalan "Mahsulot nomi") */
+
   trailing?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-/** Forma maydoni: label + input + yordamchi/xato matni. */
 export default function Field({
   label,
   hint,
@@ -28,9 +27,7 @@ export default function Field({
           {label}
           {required && <span className="ml-0.5 text-danger">*</span>}
         </label>
-        {trailing && (
-          <span className="text-[12px] text-faint">{trailing}</span>
-        )}
+        {trailing && <span className="text-[12px] text-faint">{trailing}</span>}
       </div>
 
       {children}

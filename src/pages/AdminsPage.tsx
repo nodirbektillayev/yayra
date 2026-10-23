@@ -90,9 +90,9 @@ const AdminsPage = () => {
       width: 120,
       render: (status: UserRow["status"]) =>
         status === "BLOCKED" ? (
-          <StatusTag status="archived" />
+          <StatusTag status="ARCHIVED" />
         ) : (
-          <StatusTag status="published" />
+          <StatusTag status="PUBLISHED" />
         ),
     },
   ];

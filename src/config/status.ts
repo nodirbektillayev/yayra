@@ -25,6 +25,24 @@ export function statusMeta(status: StatusKey): StatusMeta {
   return STATUS[status] ?? STATUS.DRAFT;
 }
 
+/** Backend status qiymatini ichki kalitga o'tkazadi. */
+export function toStatusKey(value?: string | null): StatusKey {
+  const key = (value ?? "").trim().toUpperCase();
+
+  if (key.includes("PUBLISH")) return "PUBLISHED";
+  if (key.includes("REVIEW") || key.includes("PENDING") || key.includes("TEKSHIR"))
+    return "REVIEW";
+  if (
+    key.includes("ARCHIV") ||
+    key.includes("DELETE") ||
+    key.includes("O‘CHI") ||
+    key.includes("O'CHI")
+  )
+    return "ARCHIVED";
+
+  return "DRAFT";
+}
+
 export const LIST_TABS: { key: TabKey; label: string }[] = [
   { key: "all", label: "Hammasi" },
   { key: "DRAFT", label: "Draft" },

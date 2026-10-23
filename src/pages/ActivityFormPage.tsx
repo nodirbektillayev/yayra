@@ -1,7 +1,6 @@
 import { SelectInput, TextArea, TextInput } from "@/components/form/Controls";
 import Field from "@/components/form/Field";
 import FileCard from "@/components/form/FileCard";
-import FormFooter from "@/components/form/FormFooter";
 import StepEditor, { type Step } from "@/components/form/StepEditor";
 import PageHeader from "@/components/ui/PageHeader";
 import StateMessage from "@/components/ui/StateMessage";
@@ -12,10 +11,10 @@ import { useApi } from "@/hooks/useApi";
 import { useNotify } from "@/hooks/useNotify";
 import { api, getErrorMessage } from "@/lib/api";
 import { Info } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { Activity } from "@/types/api";
-import { formatLongDate, normalizeText } from "@/utils/formatters";
+import { formatLongDate } from "@/utils/formatters";
 
 interface ActivityForm {
   name: string;
@@ -33,10 +32,56 @@ interface ActivityForm {
   status: StatusKey;
 }
 
-const AGE_RANGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+interface RawTranslation {
+  lang?: string;
+  name?: string;
+  content?: string;
+  steps?: string[];
+  difficultyLevel?: string;
+  materials?: string[];
+}
+
+interface RawActivity {
+  id?: number | string;
+  name?: string;
+  originalName?: string;
+  content?: string;
+  type?: "INDOOR" | "OUTDOOR";
+  difficultyLevel?: string;
+  neededTime?: number;
+  minAge?: number;
+  maxAge?: number;
+  materials?: string[];
+  steps?: string[];
+  categoryId?: number | null;
+  category?: { id?: number } | null;
+  pictureUrl?: string | null;
+  audioUrl?: string | null;
+  status?: string;
+  deleted?: boolean;
+  createdAt?: string;
+  translations?: RawTranslation[];
+}
+
 const DURATIONS = [5, 10, 15, 20, 25, 30, 45, 60, 90, 120];
 const DIFFICULTIES = ["Oson", "O'rta", "Qiyin"];
 const CATEGORIES = ["Ijodkorlik", "Mantiq", "Nozik motorika", "Ilmiy izlanish"];
+
+const DIFFICULTY_TO_API: Record<string, string> = {
+  Oson: "EASY",
+  "O'rta": "MEDIUM",
+  Qiyin: "HARD",
+};
+
+const DIFFICULTY_FROM_API: Record<string, string> = {
+  EASY: "Oson",
+  MEDIUM: "O'rta",
+  HARD: "Qiyin",
+};
+
+const VALID_STATUSES: StatusKey[] = ["DRAFT", "REVIEW", "PUBLISHED"];
+
+const emptyStep = (): Step => ({ id: "1", text: "", fileName: null });
 
 const emptyForm: ActivityForm = {
   name: "",
@@ -54,22 +99,54 @@ const emptyForm: ActivityForm = {
   status: "DRAFT",
 };
 
+function pickTranslation(raw: RawActivity): RawTranslation | undefined {
+  return (
+    raw.translations?.find((t) => t.lang === "uz") ?? raw.translations?.[0]
+  );
+}
+
 function fromActivity(item: Activity): ActivityForm {
+  const raw = item as unknown as RawActivity;
+  const t = pickTranslation(raw);
+
+  const difficulty = (t?.difficultyLevel ?? raw.difficultyLevel ?? "")
+    .toString()
+    .toUpperCase();
+
+  const rawStatus = (raw.status ?? "").toUpperCase() as StatusKey;
+  const status: StatusKey = VALID_STATUSES.includes(rawStatus)
+    ? rawStatus
+    : raw.deleted
+      ? "DRAFT"
+      : "PUBLISHED";
+
   return {
-    name: item.name,
-    originalName: item.originalName,
-    content: item.content,
-    type: item.type,
-    difficultyLevel: normalizeText(item.difficultyLevel),
-    neededTime: item.neededTime,
-    minAge: item.minAge,
-    maxAge: item.maxAge,
-    materials: item.materials.join(", "),
-    categoryId: item.categoryId ?? null,
-    pictureUrl: item.pictureUrl ?? "",
-    audioUrl: "",
-    status: item.deleted ? "DRAFT" : "PUBLISHED",
+    name: t?.name ?? raw.name ?? "",
+    originalName: raw.originalName ?? "",
+    content: t?.content ?? raw.content ?? "",
+    type: raw.type ?? "INDOOR",
+    difficultyLevel: DIFFICULTY_FROM_API[difficulty] ?? "Oson",
+    neededTime: raw.neededTime ?? 15,
+    minAge: raw.minAge ?? 3,
+    maxAge: raw.maxAge ?? 4,
+    materials: (t?.materials ?? raw.materials ?? []).join(", "),
+    categoryId: raw.categoryId ?? raw.category?.id ?? null,
+    pictureUrl: raw.pictureUrl ?? "",
+    audioUrl: raw.audioUrl ?? "",
+    status,
   };
+}
+
+function stepsFromActivity(item: Activity): Step[] {
+  const raw = item as unknown as RawActivity;
+  const list = pickTranslation(raw)?.steps ?? raw.steps ?? [];
+  return list.length
+    ? list.map((text, index) => ({
+        id: String(index + 1),
+        text,
+        fileName: null,
+      }))
+    : [emptyStep()];
 }
 
 const ActivityFormPage = () => {
@@ -83,51 +160,49 @@ const ActivityFormPage = () => {
     isLoading,
     error,
     refetch,
-    setData,
   } = useApi<Activity>(isEdit ? endpoints.activities.detail(id!) : null, {
     enabled: isEdit,
   });
 
   const [form, setForm] = useState<ActivityForm>(emptyForm);
-  const [steps, setSteps] = useState<Step[]>([
-    { id: "1", text: "", fileName: null },
-  ]);
+  const [steps, setSteps] = useState<Step[]>([emptyStep()]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const [lang, setLang] = useState("uz");
 
-  if (isEdit && activity && loadedId !== String(activity.id)) {
-    setLoadedId(String(activity.id));
-    setForm(fromActivity(activity));
-    setSteps(
-      activity.steps?.length
-        ? activity.steps.map((text, index) => ({
-            id: String(index + 1),
-            text,
-            fileName: null,
-          }))
-        : [{ id: "1", text: "", fileName: null }],
-    );
-  }
+  const initialRef = useRef<ActivityForm | null>(null);
+
+  useEffect(() => {
+    if (!isEdit || !activity) return;
+    const loaded = fromActivity(activity);
+    initialRef.current = loaded;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm(loaded);
+    setSteps(stepsFromActivity(activity));
+    setLang(pickTranslation(activity as unknown as RawActivity)?.lang ?? "uz");
+  }, [isEdit, activity]);
 
   const patch = <K extends keyof ActivityForm>(
     key: K,
     value: ActivityForm[K],
   ) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const validate = useCallback(() => {
+  const validate = () => {
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = "Nomini kiriting";
     if (!form.content.trim()) next.content = "Tavsifni kiriting";
+    if (
+      !Number.isFinite(form.minAge) ||
+      !Number.isFinite(form.maxAge) ||
+      form.minAge < 0 ||
+      form.maxAge < 0
+    ) {
+      next.age = "Yoshni to‘g‘ri kiriting";
+    } else if (form.minAge > form.maxAge) {
+      next.age = "Min yosh max yoshdan katta bo‘lmasligi kerak";
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
-  }, [form.content, form.name]);
-
-  const DIFFICULTY_MAP: Record<string, string> = {
-    Oson: "EASY",
-    "O'rta": "MEDIUM",
-    Qiyin: "HARD",
   };
 
   const buildPayload = (status: StatusKey) => {
@@ -145,17 +220,17 @@ const ActivityFormPage = () => {
       maxAge: Number(form.maxAge) || 0,
       type: form.type,
       status,
-      pictureUrl: form.pictureUrl,
-      categoryId: form.categoryId,
 
-      audioUrl: form.audioUrl,
+      ...(form.pictureUrl ? { pictureUrl: form.pictureUrl } : {}),
+      ...(form.audioUrl ? { audioUrl: form.audioUrl } : {}),
+      ...(form.categoryId ? { categoryId: form.categoryId } : {}),
       translations: [
         {
-          lang: "uz",
+          lang,
           name: form.name.trim(),
           content: form.content.trim(),
           steps: stepsList,
-          difficultyLevel: DIFFICULTY_MAP[form.difficultyLevel] || "EASY",
+          difficultyLevel: DIFFICULTY_TO_API[form.difficultyLevel] || "EASY",
           materials: materialsList,
           msg: "",
         },
@@ -163,52 +238,65 @@ const ActivityFormPage = () => {
     };
   };
 
-  const persist = async (status: StatusKey, silent = false) => {
+  /** PATCH: status + translations doim, qolganlari faqat o'zgargan bo'lsa. */
+  const buildPatchPayload = (status: StatusKey) => {
+    const full = buildPayload(status) as Record<string, unknown>;
+    const diff: Record<string, unknown> = {
+      status,
+      translations: full.translations,
+    };
+    const initial = initialRef.current;
+    const keys = [
+      "originalName",
+      "neededTime",
+      "minAge",
+      "maxAge",
+      "type",
+      "pictureUrl",
+      "audioUrl",
+      "categoryId",
+    ] as const;
+    for (const key of keys) {
+      if (initial && form[key] !== initial[key] && key in full) {
+        diff[key] = full[key];
+      }
+    }
+    return diff;
+  };
+
+  const persist = async () => {
     if (!validate()) {
       notify.warning("Majburiy maydonlarni to‘ldiring");
       return;
     }
 
-    if (silent) setIsSaving(true);
-    else setIsSubmitting(true);
-
+    setIsSubmitting(true);
     try {
-      const payload = buildPayload(status);
-
       if (isEdit) {
-        const updated = await api.put<Activity>(
+        await api.patch<Activity>(
           endpoints.activities.update(id!),
-          payload,
+          buildPatchPayload(form.status),
         );
-        setData(updated ?? activity ?? null);
-        if (silent) notify.success("O‘zgarishlar saqlandi");
-      } else {
-        const created = await api.post<Activity>(
-          endpoints.activities.create,
-          payload,
-        );
-        notify.success("Yaratildi");
-        navigate(`/dashboard/activities/${created?.id ?? ""}/edit`, {
-          replace: true,
-        });
-        return;
-      }
-
-      void refetch();
-      if (!silent) {
         notify.success("Tekshiruvga yuborildi");
-        navigate("/dashboard/activities");
+      } else {
+        await api.post<Activity>(
+          endpoints.activities.create,
+          buildPayload("DRAFT"),
+        );
+        notify.success("Saqlandi");
       }
+      navigate("/dashboard/activities");
     } catch (err) {
+      console.error("Activity saqlashda xato:", err, buildPayload("REVIEW"));
       notify.error(getErrorMessage(err));
     } finally {
-      setIsSaving(false);
       setIsSubmitting(false);
     }
   };
 
+  const createdAtRaw = (activity as unknown as RawActivity | null)?.createdAt;
   const createdAtLabel = activity
-    ? `Qo‘shilgan: ${formatLongDate(new Date().toISOString())}`
+    ? `Qo‘shilgan: ${formatLongDate(createdAtRaw ?? new Date().toISOString())}`
     : "Yangi material";
 
   return (
@@ -217,21 +305,21 @@ const ActivityFormPage = () => {
         title={isEdit ? "Activity tahrirlash" : "Yangi activity"}
         subtitle={createdAtLabel}
         back={{
-          label: "Activities joylashuvi",
+          label: "Activities ro‘yxati",
           onClick: () => navigate("/dashboard/activities"),
         }}
         badge={<StatusTag status={form.status} />}
       />
 
       <StateMessage
-        isLoading={isLoading}
+        isLoading={isEdit && isLoading}
         error={error}
         onRetry={() => void refetch()}
       >
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void persist("PUBLISHED");
+            void persist();
           }}
           className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]"
         >
@@ -269,9 +357,9 @@ const ActivityFormPage = () => {
               </Field>
 
               <Field
-                label="Material usullari"
+                label="Materiallar"
                 className="mt-4"
-                hint="Vergulli ajratib, qo‘shib qo‘ying"
+                hint="Vergul bilan ajratib kiriting"
               >
                 <TextInput
                   value={form.materials}
@@ -290,7 +378,7 @@ const ActivityFormPage = () => {
               <TextArea
                 rows={3}
                 className="mt-3"
-                defaultValue="Ochiq Extil dasturlar faqat royalty-free rasmlarda foydalanish. Yaratilgan ilhomlanish o‘z ichiga oladi faoliyat natijasi."
+                defaultValue="Ochiq manbadagi dasturlarda faqat royalty-free rasmlardan foydalaning. Yaratilgan ilhom faoliyat natijasini o‘z ichiga oladi."
               />
             </section>
           </div>
@@ -317,20 +405,30 @@ const ActivityFormPage = () => {
               </h3>
 
               <div className="space-y-4">
-                <Field label="Yosh">
-                  <SelectInput
-                    value={form.minAge}
-                    onChange={(e) => patch("minAge", Number(e.target.value))}
-                  >
-                    {AGE_RANGES.map((age) => (
-                      <option key={age} value={age}>
-                        {age}–{form.maxAge} yosh
-                      </option>
-                    ))}
-                  </SelectInput>
+                <Field label="Yosh oralig‘i" required error={errors.age}>
+                  <div className="grid grid-cols-2 gap-2">
+                    <TextInput
+                      type="number"
+                      min={0}
+                      max={18}
+                      placeholder="Min"
+                      value={form.minAge}
+                      invalid={Boolean(errors.age)}
+                      onChange={(e) => patch("minAge", Number(e.target.value))}
+                    />
+                    <TextInput
+                      type="number"
+                      min={0}
+                      max={18}
+                      placeholder="Max"
+                      value={form.maxAge}
+                      invalid={Boolean(errors.age)}
+                      onChange={(e) => patch("maxAge", Number(e.target.value))}
+                    />
+                  </div>
                 </Field>
 
-                <Field label="Davomiylig">
+                <Field label="Davomiylik">
                   <SelectInput
                     value={form.neededTime}
                     onChange={(e) =>
@@ -345,7 +443,7 @@ const ActivityFormPage = () => {
                   </SelectInput>
                 </Field>
 
-                <Field label="Sati">
+                <Field label="Qiyinlik">
                   <SelectInput
                     value={form.difficultyLevel}
                     onChange={(e) => patch("difficultyLevel", e.target.value)}
@@ -365,7 +463,7 @@ const ActivityFormPage = () => {
                       patch("type", e.target.value as ActivityForm["type"])
                     }
                   >
-                    <option value="INDOOR">Uyda joy</option>
+                    <option value="INDOOR">Uyda</option>
                     <option value="OUTDOOR">Tashqarida</option>
                   </SelectInput>
                 </Field>
@@ -407,19 +505,35 @@ const ActivityFormPage = () => {
 
               <p className="mt-4 flex items-start gap-2 rounded-field bg-brand-soft/60 px-3 py-2.5 text-[12px] text-brand">
                 <Info className="mt-0.5 size-3.5 shrink-0" />
-                Hozircha o‘zgartirish nashrni vazifasi bajariladi.
+                {isEdit
+                  ? "Tasdiqlash va yuborish bosilsa, activity tekshiruvga yuboriladi."
+                  : "Saqlash bosilsa, activity qoralama sifatida saqlanadi."}
               </p>
             </section>
           </aside>
 
           <div className="lg:col-span-2">
-            <FormFooter
-              onCancel={() => navigate("/dashboard/activities")}
-              onSave={() => void persist("DRAFT", true)}
-              onSubmit={() => void persist("REVIEW")}
-              isSaving={isSaving}
-              isSubmitting={isSubmitting}
-            />
+            <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
+              <button
+                type="button"
+                onClick={() => navigate("/dashboard/activities")}
+                disabled={isSubmitting}
+                className="cursor-pointer rounded-field border border-line px-4 py-2 text-[13px] text-body transition hover:bg-line-soft disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Bekor qilish
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="cursor-pointer rounded-field bg-brand px-4 py-2 text-[13px] font-medium text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting
+                  ? "Yuborilmoqda..."
+                  : isEdit
+                    ? "Tasdiqlash va yuborish"
+                    : "Saqlash"}
+              </button>
+            </div>
           </div>
         </form>
       </StateMessage>

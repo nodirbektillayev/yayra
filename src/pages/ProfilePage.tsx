@@ -36,7 +36,7 @@ const ProfilePage = () => {
     ["Familiya", user.lastName ?? "—"],
     ["Email", user.email ?? "—"],
     ["Telefon", user.phone ?? "—"],
-    ["Rol", <StatusTag key="role" status="published" />],
+    ["Rol", <StatusTag key="role" status="PUBLISHED" />],
     [
       "Kirish huquqi",
       user.permissions?.length ? (

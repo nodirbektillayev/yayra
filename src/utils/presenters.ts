@@ -57,7 +57,7 @@ export function toStoryRow(story: Story): StoryRow {
       .map((genre) => localizedName(genre.name))
       .filter(Boolean),
     authorName: formatFullName(story.author) || "—",
-    status: "published",
+    status: "PUBLISHED",
     date: pickDate(story),
     raw: story,
   };
@@ -73,7 +73,7 @@ export function toActivityRow(activity: Activity): ActivityRow {
     ageRange: ageRange(activity.minAge, activity.maxAge),
     duration: activity.neededTime ? `${activity.neededTime} daqiqa` : "—",
     category: localizedName(activity.categoryName) || "—",
-    status: activity.deleted ? "draft" : "published",
+    status: activity.deleted ? "DRAFT" : "PUBLISHED",
     date: pickDate(activity),
     liked: activity.liked,
     raw: activity,

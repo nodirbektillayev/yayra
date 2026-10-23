@@ -9,7 +9,12 @@ import { Clock, Heart, Languages } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { Lang, Story } from "@/types/api";
-import { formatDuration, formatFullName, getTranslation, localizedName } from "@/utils/formatters";
+import {
+  formatDuration,
+  formatFullName,
+  getTranslation,
+  localizedName,
+} from "@/utils/formatters";
 
 const LANGS: { key: Lang; label: string }[] = [
   { key: "uz", label: "O‘zbekcha" },
@@ -26,9 +31,12 @@ const StoryDetailPage = () => {
   const [lang, setLang] = useState<Lang>("uz");
   const [isSaving, setIsSaving] = useState(false);
 
-  const { data: story, isLoading, error, refetch } = useApi<Story>(
-    id ? endpoints.stories.detail(id) : null,
-  );
+  const {
+    data: story,
+    isLoading,
+    error,
+    refetch,
+  } = useApi<Story>(id ? endpoints.stories.detail(id) : null);
 
   const translation = getTranslation(story?.translations, lang);
   const isLiked = story?.liked ?? false;
@@ -52,7 +60,10 @@ const StoryDetailPage = () => {
       <PageHeader
         title={translation?.title ?? story?.title ?? "Hikoya"}
         subtitle={`${formatFullName(story?.author)} · ${story?.readingTime ?? 0} daqiqa o‘qish`}
-        back={{ label: "Hikoyalar joylashuvi", onClick: () => navigate("/dashboard/stories") }}
+        back={{
+          label: "Hikoyalar joylashuvi",
+          onClick: () => navigate("/dashboard/stories"),
+        }}
         badge={
           story && (
             <span className="rounded-md bg-neutral-soft px-2 py-0.5 text-[12px] font-medium text-neutral">
@@ -67,7 +78,9 @@ const StoryDetailPage = () => {
             disabled={isSaving}
             className="flex cursor-pointer items-center gap-1.5 rounded-field border border-line bg-panel px-3.5 py-2 text-[13px] text-body transition hover:bg-line-soft disabled:opacity-60"
           >
-            <Heart className={`size-4 ${isLiked ? "fill-brand text-brand" : ""}`} />
+            <Heart
+              className={`size-4 ${isLiked ? "fill-brand text-brand" : ""}`}
+            />
             {isLiked ? "Yoqilgan" : "Yoqish"}
           </button>
         }
@@ -82,7 +95,6 @@ const StoryDetailPage = () => {
       >
         {story && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
-            {/* Asosiy kontent */}
             <article className="panel overflow-hidden">
               <img
                 src={story.pictureUrl}

@@ -8,7 +8,7 @@ export const endpoints = {
   stories: {
     list: "/stories",
     detail: (id: number | string) => `/stories/${id}`,
-    create: "/stories",
+    create: "/stories/",
     update: (id: number | string) => `/stories/${id}`,
     remove: (id: number | string) => `/stories/${id}`,
     like: (id: number | string) => `/stories/${id}/like`,
@@ -29,7 +29,7 @@ export const endpoints = {
     remove: (id: number | string) => `/categories/${id}`,
   },
   genres: {
-    list: "/genres",
+    list: "/genres/",
     detail: (id: number | string) => `/genres/${id}`,
     create: "/genres",
     update: (id: number | string) => `/genres/${id}`,
@@ -43,8 +43,8 @@ export const endpoints = {
     remove: (id: number | string) => `/authors/${id}`,
   },
   users: {
-    list: "/users",
-    detail: (id: number | string) => `/users/${id}`,
+    // list: "/users",
+    // detail: (id: number | string) => `/users/${id}`,
   },
   admins: {
     list: "/admins",
