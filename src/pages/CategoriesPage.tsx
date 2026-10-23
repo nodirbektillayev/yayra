@@ -1,4 +1,6 @@
-import NameLangModal, { type NameLangDraft } from "@/components/form/NameLangModal";
+import NameLangModal, {
+  type NameLangDraft,
+} from "@/components/form/NameLangModal";
 import DataCard from "@/components/ui/DataCard";
 import PageHeader from "@/components/ui/PageHeader";
 import TabsFilter, { type FilterTab } from "@/components/ui/TabsFilter";
@@ -17,7 +19,6 @@ const TABS: FilterTab[] = [
   { key: "setup", label: "Setup" },
   { key: "lesson", label: "Darslik" },
 ];
-
 
 interface GroupRow {
   id: number;
@@ -46,7 +47,8 @@ const CategoriesPage = () => {
     return [...map.entries()].map(([id, names]) => ({
       id,
       names,
-      label: names[lang] ?? names.uz ?? names.en ?? Object.values(names)[0] ?? "",
+      label:
+        names[lang] ?? names.uz ?? names.en ?? Object.values(names)[0] ?? "",
       activeCount: 0,
     }));
   }, [items, lang]);
@@ -61,7 +63,6 @@ const CategoriesPage = () => {
     },
   });
 
-
   return (
     <div>
       <PageHeader
@@ -71,7 +72,7 @@ const CategoriesPage = () => {
         actions={
           <button
             type="button"
-            onClick={() => setDraft({ name: "", lang })}
+            onClick={() => setDraft({ name: { [lang]: "" } })}
             className="flex cursor-pointer items-center gap-1.5 rounded-field bg-brand px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-brand-hover"
           >
             <Plus className="size-4" />
@@ -103,7 +104,7 @@ const CategoriesPage = () => {
           footer={
             <button
               type="button"
-              onClick={() => setDraft({ name: "", lang })}
+              onClick={() => setDraft({ name: { [lang]: "" } })}
               className="cursor-pointer text-brand transition hover:underline"
             >
               + Yangi guruh qo‘shish
@@ -154,7 +155,7 @@ const CategoriesPage = () => {
                           type="button"
                           aria-label="Tahrirlash"
                           onClick={() =>
-                            setDraft({ id: row.id, name: row.names.uz ?? row.label, lang })
+                            setDraft({ id: row.id, name: row.names })
                           }
                           className="cursor-pointer text-brand transition hover:opacity-70"
                         >
@@ -184,12 +185,12 @@ const CategoriesPage = () => {
             <Info className="size-4" />
           </span>
           <p className="text-[13px] leading-relaxed text-muted">
-            Yangi guruh qo‘shishda u faqat bo‘sh holatda saqlanadi va
-            faollikda ko‘rinmaydi.
+            Yangi guruh qo‘shishda u faqat bo‘sh holatda saqlanadi va faollikda
+            ko‘rinmaydi.
           </p>
           <p className="mt-3 text-[13px] leading-relaxed text-muted">
-            Organizer arxivdan o‘tganda, ko‘rinishni oldini olish uchun
-            boshqa arxivlanadi.
+            Organizer arxivdan o‘tganda, ko‘rinishni oldini olish uchun boshqa
+            arxivlanadi.
           </p>
         </aside>
       </div>
@@ -208,7 +209,7 @@ const CategoriesPage = () => {
       />
     </div>
   );
-}
+};
 
 function Th({
   children,

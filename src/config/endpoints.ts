@@ -43,8 +43,8 @@ export const endpoints = {
     remove: (id: number | string) => `/authors/${id}`,
   },
   users: {
-    // list: "/users",
-    // detail: (id: number | string) => `/users/${id}`,
+    list: "/users",
+    detail: (id: number | string) => `/users/${id}`,
   },
   admins: {
     list: "/admins",
