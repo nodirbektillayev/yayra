@@ -15,9 +15,9 @@ import { useEffect, useMemo, useState } from "react";
 
 const PAGE_SIZE = 100;
 
-const LANG_LABELS: { key: Lang | "all"; label: string }[] = [
-  { key: "all", label: "Hammasi" },
-  { key: "uz", label: "O‘zbekcha" },
+const LANG_LABELS: { key: Lang; label: string }[] = [
+  // { key: "all", label: "Hammasi" },
+  { key: "uz", label: "O'zbekcha" },
   { key: "ru", label: "Русский" },
   { key: "en", label: "English" },
 ];
@@ -49,7 +49,7 @@ const GenresPage = () => {
         page,
         size: PAGE_SIZE,
         ...(debouncedSearch ? { search: debouncedSearch } : {}),
-        ...(lang !== "all" ? { lang } : {}),
+        ...(lang !== "en" ? { lang } : {}),
       },
     },
   );
@@ -86,7 +86,7 @@ const GenresPage = () => {
 
   const counts = useMemo(
     () => ({
-      all: rows.length,
+      // all: rows.length,
       uz: rows.filter((r) => r.names.uz).length,
       ru: rows.filter((r) => r.names.ru).length,
       en: rows.filter((r) => r.names.en).length,
@@ -98,7 +98,7 @@ const GenresPage = () => {
     remove: (id) => api.delete(endpoints.genres.remove(id as number)),
     onDeleted: (id) =>
       setData((data ?? []).filter((item) => item.id !== id) as GenreItem[]),
-    subject: "Bu janr ro‘yxatidan o‘chiriladi",
+    subject: "Bu janr ro'yxatidan o'chiriladi",
     describe: (id) => {
       const row = rows.find((r) => r.id === id);
       return {
@@ -119,7 +119,7 @@ const GenresPage = () => {
       <PageHeader
         title="Genres"
         subtitle="Hikoyalarga biriktiriladigan janrlarni boshqaring."
-        meta={`${counts.all} ta janr`}
+        meta={`${counts} ta janr`}
         actions={
           <button
             type="button"
@@ -152,7 +152,7 @@ const GenresPage = () => {
         tabs={tabs}
         active={lang}
         onChange={(key) => {
-          setLang(key as Lang | "all");
+          setLang(key as Lang);
           setPage(0);
         }}
       />
