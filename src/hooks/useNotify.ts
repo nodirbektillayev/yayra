@@ -3,12 +3,6 @@ import { useMemo } from "react";
 
 export type NotifyVariant = "success" | "error" | "warning" | "info";
 
-/**
- * antd <App> ichida ishlaydigan xabar yuborish (toast).
- *   const notify = useNotify();
- *   notify.success("Saqlandi");
- *   await notify.confirm({ ... })
- */
 export function useNotify() {
   const { message, notification, modal } = App.useApp();
 
@@ -23,7 +17,6 @@ export function useNotify() {
       warning: (content: string) => message.warning(content),
       info: (content: string) => message.info(content),
 
-      /** Xatolik uchun qisqa toast */
       fromError: (error: unknown, fallback = "Xatolik yuz berdi") => {
         const text =
           error instanceof Error && error.message ? error.message : fallback;
@@ -31,12 +24,7 @@ export function useNotify() {
         return text;
       },
 
-      /** Aniq ogohlantirish (notification) — uzoq turadi, o'ng yuqorida */
-      alert: (
-        variant: NotifyVariant,
-        title: string,
-        description?: string,
-      ) => {
+      alert: (variant: NotifyVariant, title: string, description?: string) => {
         notification[variant]({
           message: title,
           description,
@@ -45,7 +33,6 @@ export function useNotify() {
         });
       },
 
-      /** "Ha, o'chirish" uslubidagi tasdiqlash */
       confirm: (options: {
         title: string;
         content?: string;

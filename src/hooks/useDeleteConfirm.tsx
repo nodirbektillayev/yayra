@@ -6,23 +6,16 @@ import { getErrorMessage } from "@/lib/api";
 import { useState } from "react";
 
 interface UseDeleteConfirmOptions {
-  /** O'chirish so'rovi (id va ixtiyoriy sabab bo'yicha) */
   remove: (id: number | string, reason?: string) => Promise<unknown>;
-  /** Muvaffaqiyatli o'chirilgandan keyin */
+
   onDeleted?: (id: number | string) => void;
-  /** Nima o'chirilayotganini bildiruvchi matn */
+
   subject?: string;
-  /** Element nomi qayerdan olinadi (ixtiyoriy) */
+
   describe?: (id: number | string) => ConfirmDeleteItem | null;
   successText?: string;
 }
 
-/**
- * O'chirish uchun umumiy ogohlantirish oqimi:
- *   const del = useDeleteConfirm({ remove: endpoints..., onDeleted });
- *   del.ask(item);
- *   {del.dialog}
- */
 export function useDeleteConfirm({
   remove,
   onDeleted,
@@ -48,7 +41,6 @@ export function useDeleteConfirm({
     if (!item) return;
     setIsDeleting(true);
     try {
-      // Sabab kelganda backend DELETE so'rovi body'siga qo'shiladi
       await remove(item.id, reason);
       onDeleted?.(item.id);
       close();
